@@ -1,0 +1,68 @@
+# Praman developer shortcuts. Run from the repo root.
+#   make help        list targets
+#
+# Host ports: see infra/.env (Postgres is published on POSTGRES_HOST_PORT, default 5433 here).
+
+SHELL := /bin/bash
+COMPOSE := docker compose -f infra/docker-compose.yml -f sim/docker-compose.sim.yml
+PG_PORT := $(shell grep -E '^POSTGRES_HOST_PORT=' infra/.env 2>/dev/null | cut -d= -f2)
+PG_PORT := $(if $(PG_PORT),$(PG_PORT),5432)
+LIVE_ENV := POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/easm \
+	PRAMAN_IT_POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/easm \
+	NEO4J_URI=bolt://127.0.0.1:7687 \
+	AUTH_SSO_INTEGRATION=oidc_mock://http://127.0.0.1:8090/labbank
+
+.PHONY: help setup up down reset ps logs migrate test lint integration verify sim-check urls
+
+help: ## List targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
+
+setup: ## One-time: create infra/.env and install backend dependencies
+	@test -f infra/.env || cp infra/.env.example infra/.env
+	cd backend && uv sync --all-extras
+
+up: ## Start core infra + Mode A simulation, then migrate
+	$(COMPOSE) up -d --build --wait
+	@$(MAKE) --no-print-directory migrate
+
+down: ## Stop everything (data kept)
+	$(COMPOSE) down
+
+reset: ## Stop everything and DELETE this stack's volumes (fresh start)
+	$(COMPOSE) down -v
+
+ps: ## Container status
+	$(COMPOSE) ps -a
+
+logs: ## Follow logs, e.g. make logs s=temporal
+	$(COMPOSE) logs -f $(s)
+
+migrate: ## Apply Postgres migrations and Neo4j schema
+	cd backend && $(LIVE_ENV) uv run alembic upgrade head && $(LIVE_ENV) uv run python -m db.bootstrap_graph
+
+lint: ## ruff + mypy (strict)
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app workers adapters db tests
+
+test: ## Unit tests (no Docker needed)
+	cd backend && uv run pytest tests/unit -q
+
+integration: ## Live integration tests against the running stack
+	cd backend && $(LIVE_ENV) uv run pytest tests/integration -v
+
+sim-check: ## Probe the simulation: shadow APIs, auth, OIDC, webhook, adapter health
+	@c() { docker run --rm --network labbank-sim curlimages/curl -s -o /dev/null -w '%{http_code}' "$$@"; }; \
+	echo "shadow GET debug/ledger      (want 200): $$(c http://payments.labbank.local/payments/v2/debug/ledger/ACC123456)"; \
+	echo "shadow POST refund-override  (want 200): $$(c -X POST http://payments.labbank.local/payments/v2/internal/refund-override)"; \
+	echo "netbanking without token     (want 401): $$(c http://netbanking.labbank.local/netbanking/v1/accounts)"; \
+	echo "OIDC discovery               (want 200): $$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/labbank/.well-known/openid-configuration)"; \
+	echo "webhook sink                 (want 202): $$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:9000/siem -H 'Content-Type: application/json' -d '{"event":"sim-check"}')"
+	@cd backend && $(LIVE_ENV) uv run python -c "import asyncio; from app.config import Settings; from adapters.registry import adapter_runtime; exec('async def m():\n async with adapter_runtime(Settings()) as s:\n  [print(f\"adapter {h.feed.value:18} ok={h.ok}  {h.detail}\") for h in await s.health()]'); asyncio.run(m())"
+
+verify: lint test integration sim-check ## Everything: static checks, unit, live integration, sim probes
+
+urls: ## Print the local web UIs
+	@echo "Temporal UI       http://127.0.0.1:8088"
+	@echo "Neo4j Browser     http://127.0.0.1:7474   (neo4j / praman-neo4j)"
+	@echo "Dependency-Track  http://127.0.0.1:8082   (first login admin / admin)"
+	@echo "Mock OIDC         http://127.0.0.1:8090/labbank/.well-known/openid-configuration"
+	@echo "Webhook sink      http://127.0.0.1:9000/received/siem"
