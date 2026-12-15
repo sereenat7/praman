@@ -95,16 +95,36 @@ Organized by sequential build phases (no calendar dates or timeframes).
 - `python sim/scripts/generate_waf_logs.py --check`: committed log is up to date
 - `docker compose -f infra/docker-compose.yml -f sim/docker-compose.sim.yml config`: valid (static only)
 
+### Live Docker Verification (developer machine, Docker Desktop 29.10.1, arm64, 6 GB)
+- **Fixed during live testing:**
+  - `infra/postgres/init-databases.sh` now creates the `temporal` database. `temporalio/auto-setup` skips creating `DBNAME` when it equals `POSTGRES_USER`, so Temporal crash-looped with `database "temporal" does not exist`.
+  - The Compose project was renamed from `praman` to `praman-uc4`. Another, unrelated `praman` Compose project on the same host shared the name, so the stacks could treat each other's containers as orphans.
+- **Environment note:** the repo must not live in an iCloud-synced folder (Desktop/Documents with "Optimize Mac Storage"). iCloud evicts file contents (`dataless`), and Docker bind mounts then read 0 bytes or fail with I/O errors. The working copy moved to `~/Projects/praman`.
+- **Phase 1 checks 1-6: PASSED.**
+  - Full core stack up; all init jobs exited 0; Postgres, Neo4j, Temporal, Redpanda and the Dependency-Track API server are healthy.
+  - `temporal operator cluster health` healthcheck works in auto-setup 1.29.7.
+  - Hyades 5.6.0 runs on the shared PostgreSQL 16.16; `/api/version` returns 5.6.0.
+  - `alembic upgrade head` succeeds; `python -m db.bootstrap_graph` succeeds twice (idempotent).
+  - `pytest tests/integration`: **6 passed**.
+  - Postgres was published on host port 5433 (`POSTGRES_HOST_PORT`) because a native PostgreSQL holds 5432.
+- **Phase 2 Mode A checks 1-5: PASSED.**
+  - All 6 labbank containers and `sim-webhook` healthy; the port-80 sysctl is accepted.
+  - Shadow routes `GET /payments/v2/debug/ledger/{id}` and `POST /payments/v2/internal/refund-override` return 200; netbanking without a token returns 401; `?wsdl` returns 200; GraphQL by static IP 172.29.0.13 returns 200.
+  - mock-oidc issues JWTs with `roles: ["analyst"]` and `aud: praman`.
+  - The webhook sink records and echoes payloads.
+  - All 6 Mode A adapters report healthy via `adapter_runtime`, including a live OIDC discovery fetch.
+- **Note for Phase 6:** mock-oauth2-server derives `issuer` from the request Host (`http://127.0.0.1:8090/labbank` from the host, `http://mock-oidc:8080/labbank` inside Docker). JWT issuer validation must use the URL the token was obtained through.
+
 ### Phase Status Tracker
-- **Phase 1 (Foundation & Policy Gate):** Code complete; static checks + 135 unit tests pass locally; live infra boot pending colleague verification
-- **Phase 2 (Dual-Mode Adapters & Sim):** Code complete; static checks + 247 unit tests pass locally; sim stack boot and Mode B live payloads pending verification
+- **Phase 1 (Foundation & Policy Gate):** Complete. Static checks, 135 unit tests and 6 live integration tests pass. Only the BBOT allowlist reconciliation remains, deferred to Phase 3.
+- **Phase 2 (Dual-Mode Adapters & Sim):** Complete for Mode A. 247 unit tests pass and the sim stack is verified live. Mode B payload shapes still need confirming against the bank's systems before cutover.
 - **Phase 3 (L1 Discovery & L2 Tech/API):** Pending implementation
 - **Phase 4 (Hybrid Env Classifier & L3 Vuln/AI):** Pending implementation
 - **Phase 5 (L4 Graph Paths, Risk & Diffs):** Pending implementation
 - **Phase 6 (L5 FastAPI, Next.js + Sigma.js & Hardening):** Pending implementation
 
 ### Pending Colleague Environment Verification
-#### Phase 1: blocked locally because the Docker daemon is not running and Neo4j/Temporal are not installed natively
+#### Phase 1: checks 1-6 verified live (see "Live Docker Verification"); check 7 remains for Phase 3
 Run from the repo root on a machine with Docker:
 1. `cp infra/.env.example infra/.env && docker compose -f infra/docker-compose.yml up -d`. Expected: every long-running service is `healthy`/`running`, and `redpanda-init`, `dtrack-secret-init` and `dtrack-initializer` exit 0. Check with `docker compose -f infra/docker-compose.yml ps -a`.
 2. Confirm the Temporal healthcheck command works in `temporalio/auto-setup:1.29.7` (`temporal operator cluster health`). If the image lacks the `temporal` CLI, the container shows `unhealthy` and `temporal-ui` will not start.
@@ -114,7 +134,7 @@ Run from the repo root on a machine with Docker:
 6. `cd backend && pytest tests/integration -v` (point `PRAMAN_IT_POSTGRES_DSN` at a disposable DB, since it downgrades and re-upgrades). Expected: 6 passed. Covers the migration round-trip, `audit_logs` UPDATE/DELETE/TRUNCATE rejection, `scan_runs` policy-hash CHECK and DELETE rejection, Neo4j schema idempotency and upsert, Temporal health, and the Dependency-Track version.
 7. On the BBOT runner image (Phase 3), run `bbot -l -rf passive` and reconcile the output with `bbot.passive_module_allowlist` in `infra/target_policy.yml`. The allowlist must contain only modules that BBOT itself flags `passive`.
 
-#### Phase 2: Mode A simulation stack (blocked locally because the Docker daemon is not running)
+#### Phase 2: Mode A simulation stack (all checks verified live; kept as the re-run procedure)
 Run from the repo root after the Phase 1 stack is up:
 1. `docker compose -f infra/docker-compose.yml -f sim/docker-compose.sim.yml up -d --build`. Expected: the 6 `labbank-*` containers and `sim-webhook` report `healthy`, and `mock-oidc` is `running`.
    - The labbank containers bind port 80 as a non-root user through the `net.ipv4.ip_unprivileged_port_start=0` sysctl. If the Docker host refuses that sysctl, they will fail to start.

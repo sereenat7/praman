@@ -6,7 +6,9 @@
 # Copy infra/.env.example to infra/.env to override credentials or host ports.
 # Host ports bind to 127.0.0.1 only.
 
-name: praman
+# Distinct project name so this stack never shares containers/volumes/orphans with
+# any other "praman" Compose project on the same Docker host.
+name: praman-uc4
 
 x-dtrack-db-env: &dtrack-quarkus-db
   QUARKUS_DATASOURCE_JDBC_URL: "jdbc:postgresql://postgres:5432/dtrack"
