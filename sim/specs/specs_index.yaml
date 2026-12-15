@@ -1,0 +1,34 @@
+# Links each documented API spec to the asset that serves it. Read by the
+# sim_dir and git API-spec adapters. OpenAPI and WSDL metadata must agree with
+# the document itself (servers / soap:address); GraphQL SDL carries no host, so
+# the index is authoritative for it.
+version: 1
+specs:
+  - file: openapi/netbanking-v1.yaml
+    name: Netbanking API
+    asset_fqdn: netbanking.labbank.local
+    protocol: REST
+    base_path: /netbanking/v1
+    version: 1.4.0
+    auth_type: OAuth2
+  - file: openapi/payments-v2.json
+    name: Payments API
+    asset_fqdn: payments.labbank.local
+    protocol: REST
+    base_path: /payments/v2
+    version: 2.3.1
+    auth_type: OAuth2
+  - file: wsdl/corebanking-account.wsdl
+    name: AccountService
+    asset_fqdn: corebanking.labbank.local
+    protocol: SOAP
+    base_path: /corebanking/services/AccountService
+    version: "7.2"
+    auth_type: WS-Security
+  - file: graphql/customer-gateway.graphql
+    name: Customer GraphQL Gateway
+    asset_fqdn: graphql.labbank.local
+    protocol: GraphQL
+    base_path: /graphql
+    version: 0.9.4
+    auth_type: OAuth2

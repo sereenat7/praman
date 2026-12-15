@@ -1,0 +1,11 @@
+ci_id,fqdn,ip_address,application,business_unit,owner_group,environment,criticality,internet_facing,lifecycle_status
+CI0001001,au.bank.in,,public-website,Digital Channels,digital-web-team,Prod,Tier 1,true,Operational
+CI0001002,www.au.bank.in,,public-website,Digital Channels,digital-web-team,Prod,Tier 1,true,Operational
+CI0002001,netbanking.labbank.local,172.29.0.10,netbanking-web,Retail Banking,retail-platform-team,Prod,Tier 1,true,Operational
+CI0002002,payments.labbank.local,172.29.0.11,payments-service,Payments,payments-engineering,Prod,Tier 1,true,Operational
+CI0002003,corebanking.labbank.local,172.29.0.12,corebanking-soap,Core Banking,core-banking-ops,Prod,Tier 1,false,Operational
+CI0002004,graphql.labbank.local,172.29.0.13,customer-graphql,Digital Channels,digital-api-team,Prod,Tier 2,true,Operational
+CI0002005,uat-netbanking.labbank.local,172.29.0.20,netbanking-web,Retail Banking,retail-platform-team,UAT,Tier 3,false,Operational
+CI0002006,dev-payments.labbank.local,172.29.0.21,payments-service,Payments,payments-engineering,Dev,Tier 4,false,Operational
+CI0002007,sso.labbank.local,172.29.0.30,identity-provider,Information Security,iam-team,Prod,Tier 1,false,Operational
+CI0002008,siem.labbank.local,172.29.0.31,siem-collector,Information Security,soc-engineering,Prod,Tier 2,false,Operational

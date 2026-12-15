@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: Netbanking API
+  version: 1.4.0
+  description: Retail internet-banking API for labbank.local (Mode A simulation).
+servers:
+  - url: https://netbanking.labbank.local/netbanking/v1
+security:
+  - oauth2: [accounts.read]
+paths:
+  /accounts:
+    get:
+      operationId: listAccounts
+      summary: List the customer's accounts
+      responses:
+        "200": {description: Accounts}
+  /accounts/{accountId}:
+    get:
+      operationId: getAccount
+      parameters:
+        - {name: accountId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Account}
+        "404": {description: Not found}
+  /accounts/{accountId}/transactions:
+    get:
+      operationId: listTransactions
+      parameters:
+        - {name: accountId, in: path, required: true, schema: {type: string}}
+        - {name: from, in: query, schema: {type: string, format: date}}
+      responses:
+        "200": {description: Transactions}
+  /beneficiaries:
+    post:
+      operationId: addBeneficiary
+      security:
+        - oauth2: [beneficiaries.write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, accountNumber, ifsc]
+              properties:
+                name: {type: string}
+                accountNumber: {type: string}
+                ifsc: {type: string}
+      responses:
+        "201": {description: Created}
+  /profile:
+    get:
+      operationId: getProfile
+      responses:
+        "200": {description: Profile}
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://mock-oidc:8080/labbank/authorize
+          tokenUrl: http://mock-oidc:8080/labbank/token
+          scopes:
+            accounts.read: Read accounts
+            beneficiaries.write: Manage beneficiaries

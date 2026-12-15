@@ -1,0 +1,28 @@
+"""Customer GraphQL gateway for labbank.local (Mode A simulation)."""
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  customer(id: ID!): Customer
+  accounts(customerId: ID!): [Account!]!
+}
+
+type Mutation {
+  updateContactDetails(customerId: ID!, email: String, mobile: String): Customer
+}
+
+type Customer {
+  id: ID!
+  displayName: String!
+  segment: String
+  accounts: [Account!]!
+}
+
+type Account {
+  id: ID!
+  type: String!
+  balance: Float
+  currency: String!
+}

@@ -1,0 +1,24 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:52a8e3f1-6d0b-4b9c-8e2f-c4d1a7b95e34",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "tools": {"components": [{"type": "application", "name": "cdxgen", "version": "11.0.0"}]},
+    "component": {
+      "type": "application",
+      "bom-ref": "customer-graphql@0.9.4",
+      "name": "customer-graphql",
+      "version": "0.9.4",
+      "purl": "pkg:pypi/customer-graphql@0.9.4"
+    }
+  },
+  "components": [
+    {"type": "library", "bom-ref": "pkg:pypi/pyyaml@5.3.1", "name": "pyyaml", "version": "5.3.1", "purl": "pkg:pypi/pyyaml@5.3.1"},
+    {"type": "library", "bom-ref": "pkg:pypi/urllib3@1.26.4", "name": "urllib3", "version": "1.26.4", "purl": "pkg:pypi/urllib3@1.26.4"},
+    {"type": "library", "bom-ref": "pkg:pypi/requests@2.25.1", "name": "requests", "version": "2.25.1", "purl": "pkg:pypi/requests@2.25.1"},
+    {"type": "library", "bom-ref": "pkg:pypi/graphql-core@3.2.3", "name": "graphql-core", "version": "3.2.3", "purl": "pkg:pypi/graphql-core@3.2.3"},
+    {"type": "library", "bom-ref": "pkg:pypi/jinja2@2.11.2", "name": "jinja2", "version": "2.11.2", "purl": "pkg:pypi/jinja2@2.11.2"}
+  ]
+}

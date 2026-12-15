@@ -1,0 +1,69 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Payments API",
+    "version": "2.3.1",
+    "description": "Payments and UPI API for labbank.local (Mode A simulation)."
+  },
+  "servers": [{"url": "https://payments.labbank.local/payments/v2"}],
+  "security": [{"oauth2": ["payments.write"]}],
+  "paths": {
+    "/transfers": {
+      "post": {
+        "operationId": "createTransfer",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["fromAccount", "toAccount", "amount"],
+            "properties": {
+              "fromAccount": {"type": "string"},
+              "toAccount": {"type": "string"},
+              "amount": {"type": "number"},
+              "currency": {"type": "string", "default": "INR"}
+            }
+          }}}
+        },
+        "responses": {"201": {"description": "Transfer accepted"}}
+      }
+    },
+    "/transfers/{transferId}": {
+      "get": {
+        "operationId": "getTransfer",
+        "parameters": [{"name": "transferId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Transfer"}}
+      }
+    },
+    "/transfers/{transferId}/status": {
+      "get": {
+        "operationId": "getTransferStatus",
+        "parameters": [{"name": "transferId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Status"}}
+      }
+    },
+    "/upi/collect": {
+      "post": {
+        "operationId": "createUpiCollect",
+        "responses": {"202": {"description": "Collect request queued"}}
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "security": [],
+        "responses": {"200": {"description": "Healthy"}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {"clientCredentials": {
+          "tokenUrl": "http://mock-oidc:8080/labbank/token",
+          "scopes": {"payments.write": "Initiate payments"}
+        }}
+      }
+    }
+  }
+}

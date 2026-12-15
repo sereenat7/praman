@@ -1,0 +1,24 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:9e4d2b77-1c5a-4f83-b6e0-8a3c7d1f4e23",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "tools": {"components": [{"type": "application", "name": "syft", "version": "1.18.1"}]},
+    "component": {
+      "type": "application",
+      "bom-ref": "corebanking-soap@7.2.0",
+      "name": "corebanking-soap",
+      "version": "7.2.0",
+      "purl": "pkg:maven/in.labbank/corebanking-soap@7.2.0"
+    }
+  },
+  "components": [
+    {"type": "library", "bom-ref": "pkg:maven/org.apache.commons/commons-text@1.9", "group": "org.apache.commons", "name": "commons-text", "version": "1.9", "purl": "pkg:maven/org.apache.commons/commons-text@1.9"},
+    {"type": "library", "bom-ref": "pkg:maven/com.thoughtworks.xstream/xstream@1.4.17", "group": "com.thoughtworks.xstream", "name": "xstream", "version": "1.4.17", "purl": "pkg:maven/com.thoughtworks.xstream/xstream@1.4.17"},
+    {"type": "library", "bom-ref": "pkg:maven/commons-collections/commons-collections@3.2.1", "group": "commons-collections", "name": "commons-collections", "version": "3.2.1", "purl": "pkg:maven/commons-collections/commons-collections@3.2.1"},
+    {"type": "library", "bom-ref": "pkg:maven/org.apache.cxf/cxf-core@3.4.4", "group": "org.apache.cxf", "name": "cxf-core", "version": "3.4.4", "purl": "pkg:maven/org.apache.cxf/cxf-core@3.4.4"},
+    {"type": "operating-system", "bom-ref": "pkg:generic/rhel@8.6", "name": "rhel", "version": "8.6", "purl": "pkg:generic/rhel@8.6"}
+  ]
+}

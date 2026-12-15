@@ -1,0 +1,6 @@
+{"provider":"aws","id":"labbank-prod","service":"ec2","public":true,"private":false,"public_ipv4":"203.0.113.21","dns_name":"payments.labbank.local"}
+{"provider":"aws","id":"labbank-prod","service":"elb","public":true,"private":false,"public_ipv4":"203.0.113.22","dns_name":"netbanking.labbank.local"}
+{"provider":"aws","id":"labbank-prod","service":"rds","public":false,"private":true,"private_ipv4":"10.20.4.15","dns_name":"corebanking-db.labbank.local"}
+{"provider":"gcp","id":"labbank-digital","service":"cloud-run","public":true,"private":false,"public_ipv4":"203.0.113.30","dns_name":"graphql.labbank.local"}
+{"provider":"azure","id":"labbank-analytics","service":"vm","public":true,"private":false,"public_ipv4":"203.0.113.45","dns_name":"reports-staging.labbank.local"}
+{"provider":"gcp","id":"labbank-digital","service":"gcs","public":true,"private":false,"dns_name":"labbank-statements-export.storage.googleapis.com"}

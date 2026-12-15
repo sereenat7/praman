@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlparse
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -49,8 +49,29 @@ class Settings(BaseSettings):
         default="sim_cloud://sim/data/cloudlist.json", alias="CLOUD_INVENTORY_SOURCE"
     )
     auth_sso_integration: str = Field(
-        default="oidc_mock://http://mock-oidc:8080", alias="AUTH_SSO_INTEGRATION"
+        default="oidc_mock://http://mock-oidc:8080/labbank", alias="AUTH_SSO_INTEGRATION"
     )
+
+    # Mode A dataset root (contains sim/). Adapters refuse paths outside <root>/sim.
+    sim_root: Path = Field(default=REPO_ROOT, alias="SIM_ROOT")
+    adapter_http_timeout_seconds: float = Field(
+        default=30.0, gt=0, alias="ADAPTER_HTTP_TIMEOUT_SECONDS"
+    )
+    adapter_command_timeout_seconds: float = Field(
+        default=300.0, gt=0, alias="ADAPTER_COMMAND_TIMEOUT_SECONDS"
+    )
+    # Bank-internal CA bundle for Mode B HTTPS integrations.
+    adapter_ca_bundle: Path | None = Field(default=None, alias="ADAPTER_CA_BUNDLE")
+
+    # Mode B adapter secrets (never embedded in *_SOURCE URIs).
+    servicenow_token: SecretStr | None = Field(default=None, alias="SERVICENOW_TOKEN")
+    netbox_token: SecretStr | None = Field(default=None, alias="NETBOX_TOKEN")
+    kong_admin_token: SecretStr | None = Field(default=None, alias="KONG_ADMIN_TOKEN")
+    apigee_access_token: SecretStr | None = Field(default=None, alias="APIGEE_ACCESS_TOKEN")
+    git_specs_token: SecretStr | None = Field(default=None, alias="GIT_SPECS_TOKEN")
+    waf_stream_token: SecretStr | None = Field(default=None, alias="WAF_STREAM_TOKEN")
+    dtrack_api_key: SecretStr | None = Field(default=None, alias="DTRACK_API_KEY")
+    pixie_api_key: SecretStr | None = Field(default=None, alias="PX_API_KEY")
 
     postgres_dsn: str = Field(
         default="postgresql+asyncpg://easm:easm@postgres:5432/easm", alias="POSTGRES_DSN"

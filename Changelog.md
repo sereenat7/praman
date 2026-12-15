@@ -43,9 +43,61 @@ Organized by sequential build phases (no calendar dates or timeframes).
   - Settings and the LLM egress guard.
 - `docker compose -f infra/docker-compose.yml config`: valid (static only)
 
+### Phase 2: Dual-Mode Adapter Contracts & Mode A Simulation Stack
+- **Added `backend/adapters/base.py` (the contract):**
+  - Six feeds: asset inventory, API specs, traffic telemetry, SBOMs, cloud inventory, identity provider.
+  - Frozen Pydantic DTOs (`AssetRecord`, `RawApiSpec`, `TrafficEvent`, `SbomDocument`, `CloudResource`, `IdentityProviderConfig`). Each carries a `Provenance` (adapter, sim/live, source, `fetched_at`, confidence 0-1).
+  - `contract_view()` defines what must match across modes. It excludes provenance and transport-specific fields such as CMDB IDs and re-exported BOM bytes.
+  - `SourceUri` rejects credentials embedded in a URI.
+  - `AdapterError` uses typed codes; `UNAVAILABLE` and `UPSTREAM_ERROR` are retryable by Temporal in Phase 3.
+- **Added `backend/adapters/normalize.py`:** one parser per upstream format (CMDB row, specs + `specs_index.yaml`, WAF NDJSON, CycloneDX, cloudlist JSON-lines, OIDC discovery). Mode A and Mode B call the same function for the same format, which is what makes their output identical.
+  - API specs stay raw (bytes + sha256). Full parsing is left to the Phase 3 locked-in parsers.
+  - OpenAPI/WSDL metadata can also be derived from the document itself. WSDL is parsed with `defusedxml`.
+- **Added `backend/adapters/mode_a_sim.py`:** 6 adapters (`sim_csv`, `sim_dir`, `sim_waf`, `sim_sbom`, `sim_cloud`, `oidc_mock`). They refuse any path outside `<SIM_ROOT>/sim`.
+- **Added `backend/adapters/mode_b_live.py`:** 11 adapters.
+  - HTTPS APIs: `servicenow` (Table API), `netbox` (IPAM), `kong` (Admin API `/files`), `apigee` (API hub), `waf_stream` (HTTPS NDJSON), `cicd_webhook` (Dependency-Track BOM export), `oidc_enterprise`.
+  - CLI-based: `git` (shallow clone), `pixie` (`px run`), `hubble` (`hubble observe`), `cloudlist`.
+  - HTTPS is mandatory; secrets come only from `SecretStr` env vars.
+  - The git token is passed through `GIT_CONFIG_*` env, never in argv. CLIs run without a shell, with a minimal environment and argument validation (blocks option injection such as `ref=--upload-pack=...`).
+  - Pagination links are restricted to the same origin.
+  - Field names can be remapped per bank with `?map.<field>=<upstream>` (ServiceNow, NetBox, WAF stream).
+- **Added `backend/adapters/registry.py`:** resolves each `*_SOURCE` independently, so any mix of Mode A and Mode B works (PRD edge case 5). `AdapterSet.effective_mode` is `A`, `B` or `hybrid`, and `health()` reports every feed without raising.
+- **Added `backend/adapters/http.py`:** maps HTTP statuses to error codes (401/403 → `UNAUTHORIZED`, 404 → `NOT_FOUND`, 429/5xx/transport → `UNAVAILABLE`). Response bodies are never echoed into errors.
+- **Settings (`app/config.py`):**
+  - New: `SIM_ROOT`, `ADAPTER_HTTP_TIMEOUT_SECONDS`, `ADAPTER_COMMAND_TIMEOUT_SECONDS`, `ADAPTER_CA_BUNDLE` (bank-internal CA).
+  - New secrets: `SERVICENOW_TOKEN`, `NETBOX_TOKEN`, `KONG_ADMIN_TOKEN`, `APIGEE_ACCESS_TOKEN`, `GIT_SPECS_TOKEN`, `WAF_STREAM_TOKEN`, `DTRACK_API_KEY`, `PX_API_KEY`.
+  - Changed default: `AUTH_SSO_INTEGRATION` is now `oidc_mock://http://mock-oidc:8080/labbank`, adding the mock server's issuer path.
+- **New dependencies:** `httpx`, `defusedxml`, and `fastapi` (the locked-in L5 framework, used now by the sim services).
+- **Added `sim/` dataset:**
+  - `data/cmdb_assets.csv`: 10 CIs. Only the public apex `au.bank.in` and `www.au.bank.in` appear for the bank; no other bank subdomains are invented.
+  - `data/cloudlist.json`: AWS/GCP/Azure records, including one cloud asset missing from the CMDB.
+  - Specs: 2 OpenAPI, 1 WSDL with a WS-Security policy, 1 GraphQL SDL, plus `specs_index.yaml`.
+  - `sboms/*.cdx.json`: 4 CycloneDX 1.6 BOMs with real vulnerable versions, including the KEV-listed Log4Shell and Spring4Shell components.
+  - `logs/waf_access.jsonl`: 400 events from the seeded generator `scripts/generate_waf_logs.py` (`--check` verifies it). Contains **exactly 2 shadow APIs**: `POST /payments/v2/internal/refund-override` and `GET /payments/v2/debug/ledger/{id}`.
+- **Added sim services:**
+  - `sim/services/labbank` serves the documented routes plus the 2 shadow routes, with tech-signal response headers, and runs as 6 containers.
+  - `sim/services/webhook_sink` is the SIEM/Jira/ServiceNow receiver behind `SIEM_WEBHOOK_URL`.
+  - `sim/oidc/config.json` configures mock-oauth2-server 8.1.0 with `admin`/`analyst`/`auditor` role claims.
+- **Added `sim/docker-compose.sim.yml`:** `labbank-sim` network 172.29.0.0/16 (matches the `labbank-simulation` scope), static IPs matching the CMDB, `mock-oidc` and `sim-webhook` also attached to `praman-core`.
+- **Design note:** the labbank containers serve plain HTTP on port 80, while the OpenAPI `servers` entries say `https://`. Phase 4 lab scanning targets `http://`. TLS termination for the lab can be added with the Phase 6 hardening.
+
+#### Phase 2 local verification (passed on developer machine, no Docker daemon)
+- `ruff check` / `ruff format --check` on `backend/` and `sim/`: clean
+- `mypy` (strict): clean on 40 backend files plus the 3 sim Python modules
+- `pytest tests/unit`: **247 passed**, 0 skipped (112 new):
+  - Each of the 11 Mode B adapters, fed the sim dataset re-encoded in its upstream format, yields the same contract DTOs as Mode A.
+  - Partial migration (Kong for specs, sim for the rest) leaves downstream output unchanged.
+  - Exactly 2 shadow APIs, checked by a reference implementation of the shadow rule.
+  - The spec index agrees with the documents.
+  - CMDB, compose and `TARGET_POLICY` are consistent.
+  - Negative paths: credentials in URIs, plain HTTP, missing secrets, path traversal, git and CLI argument injection, cross-origin pagination.
+  - The sim services run in-process.
+- `python sim/scripts/generate_waf_logs.py --check`: committed log is up to date
+- `docker compose -f infra/docker-compose.yml -f sim/docker-compose.sim.yml config`: valid (static only)
+
 ### Phase Status Tracker
 - **Phase 1 (Foundation & Policy Gate):** Code complete; static checks + 135 unit tests pass locally; live infra boot pending colleague verification
-- **Phase 2 (Dual-Mode Adapters & Sim):** Pending implementation
+- **Phase 2 (Dual-Mode Adapters & Sim):** Code complete; static checks + 247 unit tests pass locally; sim stack boot and Mode B live payloads pending verification
 - **Phase 3 (L1 Discovery & L2 Tech/API):** Pending implementation
 - **Phase 4 (Hybrid Env Classifier & L3 Vuln/AI):** Pending implementation
 - **Phase 5 (L4 Graph Paths, Risk & Diffs):** Pending implementation
@@ -61,3 +113,29 @@ Run from the repo root on a machine with Docker:
 5. `cd backend && python -m db.bootstrap_graph`. Expected: Neo4j constraints and indexes are created. It is idempotent, so a second run must also succeed.
 6. `cd backend && pytest tests/integration -v` (point `PRAMAN_IT_POSTGRES_DSN` at a disposable DB, since it downgrades and re-upgrades). Expected: 6 passed. Covers the migration round-trip, `audit_logs` UPDATE/DELETE/TRUNCATE rejection, `scan_runs` policy-hash CHECK and DELETE rejection, Neo4j schema idempotency and upsert, Temporal health, and the Dependency-Track version.
 7. On the BBOT runner image (Phase 3), run `bbot -l -rf passive` and reconcile the output with `bbot.passive_module_allowlist` in `infra/target_policy.yml`. The allowlist must contain only modules that BBOT itself flags `passive`.
+
+#### Phase 2: Mode A simulation stack (blocked locally because the Docker daemon is not running)
+Run from the repo root after the Phase 1 stack is up:
+1. `docker compose -f infra/docker-compose.yml -f sim/docker-compose.sim.yml up -d --build`. Expected: the 6 `labbank-*` containers and `sim-webhook` report `healthy`, and `mock-oidc` is `running`.
+   - The labbank containers bind port 80 as a non-root user through the `net.ipv4.ip_unprivileged_port_start=0` sysctl. If the Docker host refuses that sysctl, they will fail to start.
+2. `docker run --rm --network labbank-sim curlimages/curl -s -o /dev/null -w '%{http_code}\n' http://payments.labbank.local/payments/v2/debug/ledger/ACC123456`. Expected: `200` (shadow route reachable).
+   - Repeat with `http://netbanking.labbank.local/netbanking/v1/accounts`. Expected: `401`.
+3. `curl -s http://127.0.0.1:8090/labbank/.well-known/openid-configuration` returns a discovery document.
+   - Then `curl -s -X POST http://127.0.0.1:8090/labbank/token -d grant_type=client_credentials -d client_id=praman -d client_secret=lab -d scope=praman:analyst`. Expected: the returned JWT decodes to `"roles": ["analyst"]`. This confirms mock-oauth2-server 8.1.0 honours `sim/oidc/config.json`.
+4. `curl -s -X POST http://127.0.0.1:9000/siem -H 'Content-Type: application/json' -d '{"event":"probe"}'` then `curl -s http://127.0.0.1:9000/received/siem`. Expected: the probe payload is echoed back.
+5. Adapter health against the running sim:
+   ```
+   cd backend && AUTH_SSO_INTEGRATION=oidc_mock://http://127.0.0.1:8090/labbank python -c "import asyncio; from app.config import Settings; from adapters.registry import adapter_runtime; exec('async def m():\n async with adapter_runtime(Settings()) as s:\n  [print(h.adapter, h.ok, h.detail) for h in await s.health()]'); asyncio.run(m())"
+   ```
+   Expected: all 6 feeds print `True`.
+
+#### Phase 2: Mode B live payload shapes (to confirm against the bank's actual product versions before cutover)
+The adapters are tested against documented payload formats. Confirm each against the versions the bank runs, and record any field remaps (`?map.<field>=...`) in the deployment env:
+1. **ServiceNow:** the CMDB table and custom column names (`u_application`, `u_criticality`, `u_internet_facing`) exist, and `sysparm_display_value=true` returns display strings.
+2. **NetBox:** custom fields `application`, `owner_group`, `environment`, `criticality`, `internet_facing` and `lifecycle_status` exist on IP addresses, and the `dns_name__empty=false` filter is supported by the NetBox version in use.
+3. **Kong:** the Admin API `/{workspace}/files` collection is available. It belongs to the Kong Gateway Enterprise Dev Portal and is absent in newer Konnect-only setups. If unavailable, switch `API_SPEC_SOURCE` to `git://` or `apigee://`.
+4. **Apigee API hub:** `apis → versions → specs → :contents` listing works with the worker's workload-identity token.
+5. **Pixie:** `px run px/http_data -o json` row keys (`time_`, `req_method`, `req_path`, `resp_status`, `remote_addr`, `req_headers`) and the encoding of `time_`.
+6. **Hubble:** `hubble observe --protocol http --type l7 -o jsonpb` flow layout (`flow.l7.type`, `flow.l7.http.{code,method,url,headers}`, `flow.IP.destination`).
+7. **cloudlist:** `-json` output keys (`provider`, `id`, `service`, `public`, `public_ipv4`, `private_ipv4`, `dns_name`).
+8. **Dependency-Track:** `GET /api/v1/bom/cyclonedx/project/{uuid}?format=json&variant=inventory` works with an API key holding `VIEW_PORTFOLIO`.

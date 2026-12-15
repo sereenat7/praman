@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Legacy core-banking SOAP 1.1 service for labbank.local (Mode A simulation). -->
+<definitions name="AccountService"
+             targetNamespace="urn:labbank:corebanking:account:7.2"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:labbank:corebanking:account:7.2"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:wsp="http://www.w3.org/ns/ws-policy"
+             xmlns:sp="http://docs.oasis-open.org/ws-sx/ws-securitypolicy/200702"
+             xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">
+  <wsp:Policy wsu:Id="UsernameTokenPolicy">
+    <sp:SupportingTokens>
+      <wsp:Policy><sp:UsernameToken/></wsp:Policy>
+    </sp:SupportingTokens>
+  </wsp:Policy>
+  <types>
+    <xsd:schema targetNamespace="urn:labbank:corebanking:account:7.2">
+      <xsd:element name="GetAccountBalanceRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="accountNumber" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetAccountBalanceResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="balance" type="xsd:decimal"/>
+          <xsd:element name="currency" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetCustomerProfileRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="customerId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetCustomerProfileResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="customerId" type="xsd:string"/>
+          <xsd:element name="segment" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="GetAccountBalanceInput"><part name="body" element="tns:GetAccountBalanceRequest"/></message>
+  <message name="GetAccountBalanceOutput"><part name="body" element="tns:GetAccountBalanceResponse"/></message>
+  <message name="GetCustomerProfileInput"><part name="body" element="tns:GetCustomerProfileRequest"/></message>
+  <message name="GetCustomerProfileOutput"><part name="body" element="tns:GetCustomerProfileResponse"/></message>
+  <portType name="AccountPortType">
+    <operation name="GetAccountBalance">
+      <input message="tns:GetAccountBalanceInput"/>
+      <output message="tns:GetAccountBalanceOutput"/>
+    </operation>
+    <operation name="GetCustomerProfile">
+      <input message="tns:GetCustomerProfileInput"/>
+      <output message="tns:GetCustomerProfileOutput"/>
+    </operation>
+  </portType>
+  <binding name="AccountBinding" type="tns:AccountPortType">
+    <wsp:PolicyReference URI="#UsernameTokenPolicy"/>
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetAccountBalance">
+      <soap:operation soapAction="urn:labbank:corebanking:account:7.2#GetAccountBalance"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetCustomerProfile">
+      <soap:operation soapAction="urn:labbank:corebanking:account:7.2#GetCustomerProfile"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="AccountService">
+    <port name="AccountPort" binding="tns:AccountBinding">
+      <soap:address location="http://corebanking.labbank.local/corebanking/services/AccountService"/>
+    </port>
+  </service>
+</definitions>

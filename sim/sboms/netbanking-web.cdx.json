@@ -1,0 +1,24 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3c9a1f52-8e6b-4d27-a0c4-5f1e9b2d7a12",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "tools": {"components": [{"type": "application", "name": "cdxgen", "version": "11.0.0"}]},
+    "component": {
+      "type": "application",
+      "bom-ref": "netbanking-web@1.8.0",
+      "name": "netbanking-web",
+      "version": "1.8.0",
+      "purl": "pkg:npm/%40labbank/netbanking-web@1.8.0"
+    }
+  },
+  "components": [
+    {"type": "library", "bom-ref": "pkg:npm/lodash@4.17.20", "name": "lodash", "version": "4.17.20", "purl": "pkg:npm/lodash@4.17.20"},
+    {"type": "library", "bom-ref": "pkg:npm/axios@0.21.1", "name": "axios", "version": "0.21.1", "purl": "pkg:npm/axios@0.21.1"},
+    {"type": "library", "bom-ref": "pkg:npm/jquery@3.4.1", "name": "jquery", "version": "3.4.1", "purl": "pkg:npm/jquery@3.4.1"},
+    {"type": "library", "bom-ref": "pkg:npm/react@18.3.1", "name": "react", "version": "18.3.1", "purl": "pkg:npm/react@18.3.1"},
+    {"type": "library", "bom-ref": "pkg:npm/express@4.17.1", "name": "express", "version": "4.17.1", "purl": "pkg:npm/express@4.17.1"}
+  ]
+}

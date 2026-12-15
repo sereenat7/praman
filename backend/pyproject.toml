@@ -13,6 +13,9 @@ dependencies = [
     "neo4j>=5.26",
     "temporalio>=1.38",
     "structlog>=24.4",
+    "httpx>=0.29",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.168",
 ]
 
 [project.optional-dependencies]
@@ -22,6 +25,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "types-PyYAML>=6.0.12",
+    "types-defusedxml>=0.7",
 ]
 
 [build-system]
@@ -56,10 +60,6 @@ plugins = ["pydantic.mypy"]
 warn_unused_configs = true
 mypy_path = "."
 explicit_package_bases = true
-
-[[tool.mypy.overrides]]
-module = ["neo4j.*"]
-ignore_missing_imports = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
