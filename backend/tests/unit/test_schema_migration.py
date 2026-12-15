@@ -1,0 +1,122 @@
+"""PostgreSQL models vs. the initial Alembic migration (offline SQL; no database needed)."""
+
+from __future__ import annotations
+
+import io
+import re
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.schema import CreateTable
+
+from db.models import APPEND_ONLY_TABLES, Base
+
+BACKEND = Path(__file__).resolve().parents[2]
+EXPECTED_COLUMNS: dict[str, set[str]] = {
+    "scan_runs": {
+        "id", "target_scope", "mode", "policy_hash", "status", "started_at", "completed_at",
+    },
+    "asset_snapshots": {
+        "id", "run_id", "fqdn", "ip", "asn", "environment", "env_confidence", "env_tier",
+        "is_shadow", "attribution_source", "risk_score", "raw_hash",
+    },
+    "api_snapshots": {
+        "id", "run_id", "asset_fqdn", "protocol", "base_path", "version", "auth_type",
+        "exposure", "is_documented", "is_shadow", "spec_diff",
+    },
+    "tech_detections": {
+        "id", "run_id", "asset_fqdn", "category", "product", "version", "confidence",
+        "source_layer", "evidence",
+    },
+    "cve_findings": {
+        "id", "run_id", "cve_id", "product", "version", "cvss", "epss", "in_kev", "applicable",
+        "ai_verdict", "vex_status", "risk_score",
+    },
+    "snapshot_diffs": {
+        "id", "prev_run_id", "curr_run_id", "entity_type", "change_type", "summary", "created_at",
+    },
+    "audit_logs": {
+        "id", "actor", "role", "action", "resource", "policy_enforced", "details", "created_at",
+    },
+}  # fmt: skip
+
+
+@pytest.fixture(scope="module")
+def upgrade_sql() -> str:
+    cfg = Config(str(BACKEND / "alembic.ini"))
+    cfg.set_main_option("sqlalchemy.url", "postgresql+asyncpg://u:p@localhost/praman")
+    buffer = io.StringIO()
+    cfg.output_buffer = buffer
+    command.upgrade(cfg, "head", sql=True)
+    return buffer.getvalue()
+
+
+def test_models_match_architecture_columns() -> None:
+    tables = Base.metadata.tables
+    assert set(tables) == set(EXPECTED_COLUMNS)
+    for name, columns in EXPECTED_COLUMNS.items():
+        assert {c.name for c in tables[name].columns} == columns, name
+
+
+def _migration_tables(sql: str) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for match in re.finditer(r"CREATE TABLE (\w+) \((.*?)\n\);", sql, flags=re.S):
+        cols = set()
+        for line in match.group(2).splitlines():
+            line = line.strip()
+            if line and not line.startswith(("CONSTRAINT", "PRIMARY", "FOREIGN", "CHECK")):
+                cols.add(line.split()[0])
+        out[match.group(1)] = cols
+    return out
+
+
+def test_migration_creates_same_tables_and_columns(upgrade_sql: str) -> None:
+    tables = _migration_tables(upgrade_sql)
+    tables.pop("alembic_version")
+    assert tables == EXPECTED_COLUMNS
+
+
+def test_migration_constraint_names_match_models(upgrade_sql: str) -> None:
+    dialect = postgresql.dialect()  # type: ignore[no-untyped-call]
+    for table in Base.metadata.sorted_tables:
+        ddl = str(CreateTable(table).compile(dialect=dialect))
+        for name in re.findall(r"CONSTRAINT (\w+)", ddl):
+            assert name in upgrade_sql, f"{table.name}: {name}"
+
+
+def test_migration_creates_enums(upgrade_sql: str) -> None:
+    assert "CREATE TYPE scan_mode AS ENUM ('A', 'B')" in upgrade_sql
+    assert "CREATE TYPE api_protocol AS ENUM ('REST', 'SOAP', 'GraphQL')" in upgrade_sql
+    assert "CREATE TYPE change_type AS ENUM ('ADDED', 'REMOVED', 'MODIFIED')" in upgrade_sql
+
+
+def test_audit_logs_is_append_only(upgrade_sql: str) -> None:
+    assert re.search(
+        r"BEFORE UPDATE OR DELETE ON audit_logs\s+FOR EACH ROW EXECUTE FUNCTION "
+        r"praman_reject_mutation",
+        upgrade_sql,
+    )
+    assert "BEFORE TRUNCATE ON audit_logs" in upgrade_sql
+    assert "REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM PUBLIC" in upgrade_sql
+
+
+@pytest.mark.parametrize("table", APPEND_ONLY_TABLES)
+def test_snapshot_history_cannot_be_deleted(upgrade_sql: str, table: str) -> None:
+    assert re.search(rf"BEFORE (UPDATE OR )?DELETE ON {table}\b", upgrade_sql), table
+    assert f"BEFORE TRUNCATE ON {table}" in upgrade_sql
+
+
+def test_downgrade_sql_reverses_everything() -> None:
+    cfg = Config(str(BACKEND / "alembic.ini"))
+    cfg.set_main_option("sqlalchemy.url", "postgresql+asyncpg://u:p@localhost/praman")
+    buffer = io.StringIO()
+    cfg.output_buffer = buffer
+    command.downgrade(cfg, "0001_initial_schema:base", sql=True)
+    sql = buffer.getvalue()
+    for table in EXPECTED_COLUMNS:
+        assert f"DROP TABLE {table}" in sql
+    for enum in ("scan_mode", "api_protocol", "change_type"):
+        assert f"DROP TYPE {enum}" in sql

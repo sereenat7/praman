@@ -1,0 +1,227 @@
+# Praman TARGET_POLICY — single source of truth for what every scanner may touch.
+#
+# Enforced by backend/workers/policy_gate.py before EVERY BBOT, URLScan.io and
+# Nuclei invocation. Default action is DENY: a target that matches no scope below
+# is rejected and the attempt is written to the append-only audit_logs table.
+#
+# Invariant (enforced in code, cannot be relaxed here): au.bank.in and all its
+# subdomains are passive-only in Mode A AND Mode B.
+#
+# Mode B: append the bank's additional authorized domains/CIDRs as new scopes,
+# with explicit authorized_windows for any non-passive tooling.
+
+version: 1
+policy_name: praman-uc4-mode-a
+default_action: deny
+
+scopes:
+  - name: au-bank-production
+    description: Production bank external estate. 100% passive discovery only.
+    domains:
+      - au.bank.in
+    include_subdomains: true
+    cidrs: []
+    passive_only: true
+    allowed_tools:
+      - bbot
+      - urlscan
+    always_authorized: false
+    authorized_windows: []
+
+  - name: labbank-simulation
+    description: >-
+      Mode A Docker simulation (sim/docker-compose.sim.yml). Owned lab environment
+      where Nuclei and active BBOT modules are permitted.
+    domains:
+      - labbank.local
+    include_subdomains: true
+    cidrs:
+      - 172.29.0.0/16
+    passive_only: false
+    allowed_tools:
+      - bbot
+      - nuclei
+    always_authorized: true
+    authorized_windows: []
+
+bbot:
+  # Every BBOT run touching a passive-only scope must carry `-rf passive`.
+  required_flags:
+    - passive
+  # Flag selectors (-f) permitted on passive-only scopes. `-rf passive` still
+  # filters every module these flags pull in down to passive ones.
+  allowed_flags:
+    - passive
+    - safe
+    - subdomain-enum
+    - cloud-enum
+    - email-enum
+    - code-enum
+    - social-enum
+    - affiliates
+    - report
+  allowed_presets:
+    - subdomain-enum
+    - cloud-enum
+    - email-enum
+    - code-enum
+  # Modules that may be requested explicitly with -m on passive-only scopes.
+  # Each one queries third-party datasets or public DNS only; none of them opens
+  # a connection to bank-owned hosts beyond standard DNS resolution.
+  passive_module_allowlist:
+    - affiliates
+    - anubisdb
+    - apkpure
+    - asn
+    - azure_realm
+    - azure_tenant
+    - bevigil
+    - binaryedge
+    - bufferoverrun
+    - builtwith
+    - c99
+    - censys
+    - certspotter
+    - chaos
+    - code_repository
+    - columbus
+    - credshed
+    - crt
+    - dehashed
+    - digitorus
+    - dnsbimi
+    - dnscaa
+    - dnsdumpster
+    - dnstlsrpt
+    - docker_pull
+    - dockerhub
+    - emailformat
+    - fullhunt
+    - git_clone
+    - github_codesearch
+    - github_org
+    - github_workflows
+    - google_playstore
+    - hackertarget
+    - hunterio
+    - internetdb
+    - ip2location
+    - ipneighbor
+    - ipstack
+    - leakix
+    - myssl
+    - otx
+    - passivetotal
+    - pgp
+    - postman
+    - postman_download
+    - rapiddns
+    - securitytrails
+    - shodan_dns
+    - sitedossier
+    - skymem
+    - social
+    - subdomaincenter
+    - trickest
+    - trufflehog
+    - urlscan
+    - viewdns
+    - virustotal
+    - wayback
+    - zoomeye
+  # Flags that may never be selected on a passive-only scope, even alongside -rf.
+  denied_flags:
+    - active
+    - aggressive
+    - deadly
+    - loud
+    - web-basic
+    - web-thorough
+    - web-paramminer
+    - iis-shortnames
+    - portscan
+    - service-enum
+    - subdomain-hijack
+    - baddns
+  # Presets that enable crawling, fuzzing or probing.
+  denied_presets:
+    - spider
+    - spider-intense
+    - web-basic
+    - web-thorough
+    - web-screenshots
+    - nuclei
+    - nuclei-budget
+    - nuclei-intense
+    - nuclei-technology
+    - paramminer
+    - dirbust-light
+    - dirbust-heavy
+    - fast
+    - kitchen-sink
+    - baddns-intense
+    - tech-detect
+  # Active modules — rejected on passive-only scopes even if added to the allowlist by mistake.
+  denied_modules:
+    - nuclei
+    - httpx
+    - portscan
+    - nmap_xml
+    - fingerprintx
+    - sslcert
+    - gowitness
+    - ffuf
+    - ffuf_shortnames
+    - paramminer_headers
+    - paramminer_cookies
+    - paramminer_getparams
+    - iis_shortnames
+    - bypass403
+    - smuggler
+    - host_header
+    - generic_ssrf
+    - url_manipulation
+    - vhost
+    - wafw00f
+    - wpscan
+    - telerik
+    - dotnetnuke
+    - ntlm
+    - oauth
+    - badsecrets
+    - baddns
+    - baddns_direct
+    - baddns_zone
+    - hunt
+    - robots
+    - securitytxt
+    - filedownload
+    - dnsbrute
+    - dnsbrute_mutations
+    - dnscommonsrv
+    - bucket_amazon
+    - bucket_azure
+    - bucket_digitalocean
+    - bucket_firebase
+    - bucket_google
+    - git
+    - newsletters
+    - ajaxpro
+    - lightfuzz
+    - reflected_parameters
+    - medusa
+  # `-c key=value` overrides whose key starts with any of these are rejected on
+  # passive-only scopes (spidering, scope widening, deadly modules).
+  denied_config_prefixes:
+    - web.spider
+    - web.http_proxy
+    - scope.strict
+    - scope.search_distance
+    - scope.report_distance
+    - modules.nuclei
+    - modules.ffuf
+    - modules.paramminer
+    - modules.portscan
+    - modules.httpx
+    - allow_deadly
+    - omit_event_types

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+frontend/test-results/
+frontend/playwright-report/
+
+# Secrets & local env
+infra/.env
+infra/bbot_secrets.yml
+.env
+*.key
+
+# OS
+.DS_Store

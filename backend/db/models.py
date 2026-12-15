@@ -1,0 +1,293 @@
+"""PostgreSQL schema: immutable snapshots, structural diffs, evidence ledger, RBI audit trail.
+
+Mirrors ``docs/architecture.md`` section 3. Snapshot tables are written once per
+scan run and never updated; ``audit_logs`` is additionally protected by
+database triggers and revoked privileges (see the initial Alembic migration).
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from enum import StrEnum
+from typing import Any, ClassVar
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Index,
+    MetaData,
+    Text,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+NAMING_CONVENTION: dict[str, str] = {
+    "ix": "ix_%(table_name)s_%(column_0_N_name)s",
+    "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    type_annotation_map: ClassVar[dict[Any, Any]] = {dict[str, Any]: JSONB}
+
+
+class ScanMode(StrEnum):
+    A = "A"
+    B = "B"
+
+
+class ScanStatus(StrEnum):
+    PENDING = "PENDING"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+    BLOCKED_BY_POLICY = "BLOCKED_BY_POLICY"
+
+
+class ApiProtocol(StrEnum):
+    REST = "REST"
+    SOAP = "SOAP"
+    GRAPHQL = "GraphQL"
+
+
+class ChangeType(StrEnum):
+    ADDED = "ADDED"
+    REMOVED = "REMOVED"
+    MODIFIED = "MODIFIED"
+
+
+def _pg_enum(enum_cls: type[StrEnum], name: str) -> Enum:
+    return Enum(
+        enum_cls,
+        name=name,
+        values_callable=lambda members: [m.value for m in members],
+        validate_strings=True,
+    )
+
+
+def _uuid_pk() -> Mapped[uuid.UUID]:
+    return mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+
+
+def _confidence(column: str, *, nullable: bool = False) -> CheckConstraint:
+    guard = f"{column} >= 0.0 AND {column} <= 1.0"
+    if nullable:
+        guard = f"{column} IS NULL OR ({guard})"
+    return CheckConstraint(guard, name=f"{column}_range")
+
+
+def _risk(column: str) -> CheckConstraint:
+    return CheckConstraint(
+        f"{column} IS NULL OR ({column} >= 0.0 AND {column} <= 100.0)", name=f"{column}_range"
+    )
+
+
+class ScanRun(Base):
+    __tablename__ = "scan_runs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    target_scope: Mapped[str] = mapped_column(Text, nullable=False)
+    mode: Mapped[ScanMode] = mapped_column(_pg_enum(ScanMode, "scan_mode"), nullable=False)
+    policy_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=ScanStatus.PENDING.value
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('PENDING','RUNNING','COMPLETED','PARTIAL','FAILED','BLOCKED_BY_POLICY')",
+            name="status_valid",
+        ),
+        CheckConstraint("char_length(policy_hash) = 64", name="policy_hash_sha256"),
+        Index("ix_scan_runs_started_at", "started_at"),
+    )
+
+    assets: Mapped[list[AssetSnapshot]] = relationship(back_populates="run")
+
+
+class AssetSnapshot(Base):
+    __tablename__ = "asset_snapshots"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    fqdn: Mapped[str] = mapped_column(Text, nullable=False)
+    ip: Mapped[str | None] = mapped_column(Text)
+    asn: Mapped[str | None] = mapped_column(Text)
+    environment: Mapped[str | None] = mapped_column(Text)
+    env_confidence: Mapped[float | None] = mapped_column(Float)
+    env_tier: Mapped[str | None] = mapped_column(Text)
+    is_shadow: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    attribution_source: Mapped[str | None] = mapped_column(Text)
+    risk_score: Mapped[float | None] = mapped_column(Float)
+    raw_hash: Mapped[str] = mapped_column(Text, nullable=False)
+
+    __table_args__ = (
+        _confidence("env_confidence", nullable=True),
+        _risk("risk_score"),
+        Index("ix_asset_snapshots_run_id_fqdn", "run_id", "fqdn"),
+    )
+
+    run: Mapped[ScanRun] = relationship(back_populates="assets")
+
+
+class ApiSnapshot(Base):
+    __tablename__ = "api_snapshots"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    asset_fqdn: Mapped[str] = mapped_column(Text, nullable=False)
+    protocol: Mapped[ApiProtocol] = mapped_column(
+        _pg_enum(ApiProtocol, "api_protocol"), nullable=False
+    )
+    base_path: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[str | None] = mapped_column(Text)
+    auth_type: Mapped[str | None] = mapped_column(Text)
+    exposure: Mapped[str | None] = mapped_column(Text)
+    is_documented: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    is_shadow: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    spec_diff: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+    __table_args__ = (Index("ix_api_snapshots_run_id_asset_fqdn", "run_id", "asset_fqdn"),)
+
+
+class TechDetection(Base):
+    __tablename__ = "tech_detections"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    asset_fqdn: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(Text, nullable=False)
+    product: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    source_layer: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+
+    __table_args__ = (
+        # T3.1: deterministic tiered confidence 0.40-1.00.
+        CheckConstraint("confidence >= 0.40 AND confidence <= 1.0", name="confidence_range"),
+        Index("ix_tech_detections_run_id_asset_fqdn", "run_id", "asset_fqdn"),
+    )
+
+
+class CveFinding(Base):
+    __tablename__ = "cve_findings"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    cve_id: Mapped[str] = mapped_column(Text, nullable=False)
+    product: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[str | None] = mapped_column(Text)
+    cvss: Mapped[float | None] = mapped_column(Float)
+    epss: Mapped[float | None] = mapped_column(Float)
+    in_kev: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    applicable: Mapped[bool | None] = mapped_column(Boolean)
+    ai_verdict: Mapped[str | None] = mapped_column(Text)
+    vex_status: Mapped[str | None] = mapped_column(Text)
+    risk_score: Mapped[float | None] = mapped_column(Float)
+
+    __table_args__ = (
+        CheckConstraint("cvss IS NULL OR (cvss >= 0.0 AND cvss <= 10.0)", name="cvss_range"),
+        _confidence("epss", nullable=True),
+        _risk("risk_score"),
+        CheckConstraint(
+            r"cve_id ~ '^(CVE-[0-9]{4}-[0-9]{4,}|GHSA-.+|OSV-.+)$'", name="cve_id_format"
+        ),
+        Index("ix_cve_findings_run_id_cve_id", "run_id", "cve_id"),
+    )
+
+
+class SnapshotDiff(Base):
+    __tablename__ = "snapshot_diffs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    prev_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT")
+    )
+    curr_run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    entity_type: Mapped[str] = mapped_column(Text, nullable=False)
+    change_type: Mapped[ChangeType] = mapped_column(
+        _pg_enum(ChangeType, "change_type"), nullable=False
+    )
+    summary: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (Index("ix_snapshot_diffs_curr_run_id", "curr_run_id"),)
+
+
+class AuditLog(Base):
+    """Append-only RBI audit ledger. UPDATE/DELETE/TRUNCATE are blocked in the database.
+
+    ``details`` extends the architecture's column set so that policy violations
+    carry their machine-readable reason (violation code, tool, policy hash).
+    """
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    actor: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[str] = mapped_column(Text, nullable=False)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    resource: Mapped[str] = mapped_column(Text, nullable=False)
+    policy_enforced: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    details: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (Index("ix_audit_logs_created_at", "created_at"),)
+
+
+APPEND_ONLY_TABLES: tuple[str, ...] = (
+    AuditLog.__tablename__,
+    ScanRun.__tablename__,
+    AssetSnapshot.__tablename__,
+    ApiSnapshot.__tablename__,
+    TechDetection.__tablename__,
+    CveFinding.__tablename__,
+    SnapshotDiff.__tablename__,
+)
+"""Tables whose rows may never be deleted. ``audit_logs`` additionally rejects UPDATE."""
