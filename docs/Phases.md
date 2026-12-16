@@ -28,6 +28,10 @@ If any required runtime, container service, or database (Docker, PostgreSQL, Neo
 - **Verification:** Unit tests parsing sample BBOT JSON, `wappalyzergo` output, CycloneDX SBOMs, and `openapi-diff` detecting seeded shadow APIs from `sim/logs/waf_access.jsonl`.
 - **Definition of Done:** All T1.1–T1.3, T2.2, and T3.1 extractors emit evidence-backed, confidence-scored DTOs into Postgres and Neo4j.
 
+- **As built:**
+  - Design, confidence tables and safety guarantees: [`Discovery And Intelligence.md`](Discovery%20And%20Intelligence.md); decision record: [`adr/0002-passive-fingerprinting-from-archives.md`](adr/0002-passive-fingerprinting-from-archives.md).
+  - Parsers and decision logic live in `backend/intel/`, the activities in `backend/workers/activities_*.py`, and the scanner image in `infra/scanner/Dockerfile`.
+
 ## Phase 4: L2 Hybrid Environment Classifier & L3 Vulnerability/AI Engine
 - **Objectives:** Implement the 3-tier Hybrid Environment Classifier (Snorkel LFs -> GLiClass -> SetFit promotion -> Private-VPC LLM fallback), OWASP Dependency-Track v5.1+ SBOM ingestion + CVE/EPSS/KEV/VEX sync, Private-VPC LLM CVE Applicability Judge, and lab-gated Nuclei runner.
 - **Files to Create:** `backend/ml/env_classifier.py`, `backend/ml/snorkel_lfs.py`, `backend/ml/llm_client.py`, `backend/ml/cve_judge.py`, `backend/workers/activities_vuln.py`.

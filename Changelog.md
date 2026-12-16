@@ -135,10 +135,53 @@ Organized by sequential build phases (no calendar dates or timeframes).
   - The bank's BIA (Mission and Safety impact per asset).
   - Calibration of τ and the other judgement constants (coverage/efficiency backtest).
 
+### Phase 3: L1 Passive Discovery & L2 Tech/API Intelligence
+- **Design and decisions:** [`docs/Discovery And Intelligence.md`](docs/Discovery%20And%20Intelligence.md) (pipeline, AC-1 enforcement points, confidence tables tagged STANDARD/MEASURED/JUDGEMENT) and [`docs/adr/0002-passive-fingerprinting-from-archives.md`](docs/adr/0002-passive-fingerprinting-from-archives.md).
+- **Added `backend/intel/`** (pure parsers and decision logic):
+  - `bbot.py`: gated passive invocation builder, secrets → `-c` overrides (allow-listed modules and credential fields only, redacted in logs), and an NDJSON event parser.
+  - `archives.py`: urlscan.io search, stored scans and DOM/script bodies, plus Wayback CDX/raw captures. It can only reach `urlscan.io` / `web.archive.org` and never follows redirects. Also the lab-only `lab_fetch`.
+  - `infra.py`: CDN/WAF/cloud from CNAME suffixes, ASN organisations, response headers and cloudlist; SPF, DMARC (+ policy), BIMI, TLS-RPT, MTA-STS, CAA and MX; per-IP ASN by longest prefix.
+  - `attribution.py`: shadow assets by noisy-OR over 8 signal kinds (strongest per kind). Threshold 0.60, so a lone affiliate link is a candidate only. DOM similarity uses shingles.
+  - `fingerprint.py`: versioned headers, wappalyzergo, retire.js (advisories kept as `vulnerable_hint`), SBOM, syft/cdxgen, osquery, Coroot, cloudlist, edge signatures and passive CPEs/banners; merged per (host, product, version).
+  - `confidence.py`: the deterministic T3.1 table (0.40–1.00) with staleness penalty, attribution weights and shadow-API confidences, versioned by `CONFIDENCE_TABLE_VERSION`.
+  - `api_inventory.py`: OpenAPI, WSDL (wsdl-reader) and GraphQL SDL operations; traffic templating and aggregation; HAR + seeded mitmproxy2swagger; openapi-diff and Semgrep parsers; the shadow-API rule; inventory rows.
+  - `persistence.py`: snapshot rows and Neo4j writes, with evidence and confidence on every row.
+  - `runtime_sources.py`: dual-mode osquery and Coroot readers.
+  - `tools.py`: CLI runner helpers.
+  - `semgrep/routes.yml`: route rules for FastAPI/Flask, Express and Spring.
+- **Added `backend/workers/`:**
+  - `workflows.py` (`DiscoveryWorkflow`): policy violation → `BLOCKED_BY_POLICY`; failed analysis step → `PARTIAL`, other steps continue.
+  - `activities_discovery.py`, `activities_tech.py`, `activities_api.py`.
+  - `discovery_runtime.py`: dependencies, the artifact store (run ids validated as UUIDs), heartbeats and error mapping.
+  - `discovery_types.py`.
+  - `worker.py`, `start_scan.py` (`--lab`, or `--domain … --confirm`) and `bbot_reconcile.py`.
+- **Policy:** a new `http_fetch` tool (praman fetching a page itself), allowed on `labbank.local` only. It's refused on passive-only scopes and under `PASSIVE_ONLY=true`, and a policy that allows it on `au.bank.in` fails to load.
+- **Migration `0002_phase3_evidence`:**
+  - `scan_runs.summary`;
+  - `asset_snapshots.attribution_confidence` / `internet_facing` / `infra` / `evidence`;
+  - `api_snapshots.name` / `confidence` / `evidence`;
+  - range CHECKs on the new confidence columns.
+- **Neo4j:** `set_asset_edge` stores CDN, WAF, cloud, DNS security and TLS on `:Asset`.
+- **Scanner image** `infra/scanner/Dockerfile` (`praman/scanner:0.3.0`). Pinned: BBOT 3.1.0, semgrep 1.189.0, mitmproxy2swagger 0.15.0, retire.js 6.1.2, cdxgen 12.9.3, wappalyzergo v0.3.14 (`tools/wappalyzer-cli`), cloudlist v1.5.1, syft v1.57.2, openapi-diff 2.1.7 (SHA-1 verified jar), php-soap/wsdl-reader 0.35.0 (`tools/wsdl-cli`, local-files-only loader).
+  - Base image is PHP 8.4, because wsdl-reader 0.35 requires PHP ≥ 8.4 and Debian bookworm only has 8.2. Python 3.12 is added via `uv`.
+  - BBOT 3.1.0 was checked to still accept every option praman generates. Its new options are denied by default by the gate's parser.
+- **Compose:** a `praman-worker` service (profile `worker`) on `praman-core` + `labbank-sim`.
+- **Makefile:** `scanner-build`, `worker-up`, `worker-logs`, `discover-lab`, `bbot-reconcile`.
+- **Mode A fixtures:** `sim/data/osquery_results.log` and `sim/data/coroot_applications.json`.
+- **New settings:** `URLSCAN_API_KEY`, `BBOT_SECRETS_PATH`, `DISCOVERY_ARTIFACT_DIR`, `HOST_INVENTORY_SOURCE`, `RUNTIME_SERVICE_MAP_SOURCE`, `CODE_ROUTE_SOURCES`, `SBOM_GENERATION_TARGETS`, `MAX_CAPTURE_HOSTS`, `SCANNER_TOOL_TIMEOUT_SECONDS`, `COROOT_API_KEY`.
+
+#### Phase 3 local verification (developer machine; Docker daemon not running at the time)
+- `ruff check` + `ruff format --check`: clean. `mypy --strict` (app, workers, adapters, db, intel, tests): clean.
+- `pytest tests/unit`: **366 passed**. This includes:
+  - **AC-3** (exactly 2 shadow APIs) at three levels: classifier, full activity pipeline with emulated CLIs, and both together;
+  - the policy tests for `http_fetch`;
+  - the archive-client host guard;
+  - the workflow tests in Temporal's time-skipping test server.
+
 ### Phase Status Tracker
 - **Phase 1 (Foundation & Policy Gate):** Complete. Static checks, 135 unit tests and 6 live integration tests pass. Only the BBOT allowlist reconciliation remains, deferred to Phase 3.
 - **Phase 2 (Dual-Mode Adapters & Sim):** Complete for Mode A. 247 unit tests pass and the sim stack is verified live. Mode B payload shapes still need confirming against the bank's systems before cutover.
-- **Phase 3 (L1 Discovery & L2 Tech/API):** Pending implementation
+- **Phase 3 (L1 Discovery & L2 Tech/API):** Code complete; static checks and 366 unit tests pass. The live run (scanner image build, `make discover-lab`, integration test, BBOT reconciliation) is pending; see below.
 - **Phase 4 (Hybrid Env Classifier & L3 Vuln/AI):** Pending implementation
 - **Phase 5 (L4 Graph Paths, Risk & Diffs):** Pending implementation
 - **Phase 6 (L5 FastAPI, Next.js + Sigma.js & Hardening):** Pending implementation
@@ -179,3 +222,30 @@ The adapters are tested against documented payload formats. Confirm each against
 6. **Hubble:** `hubble observe --protocol http --type l7 -o jsonpb` flow layout (`flow.l7.type`, `flow.l7.http.{code,method,url,headers}`, `flow.IP.destination`).
 7. **cloudlist:** `-json` output keys (`provider`, `id`, `service`, `public`, `public_ipv4`, `private_ipv4`, `dns_name`).
 8. **Dependency-Track:** `GET /api/v1/bom/cyclonedx/project/{uuid}?format=json&variant=inventory` works with an API key holding `VIEW_PORTFOLIO`.
+
+#### Phase 3: live verification (pending: Docker daemon was not running when Phase 3 was completed)
+Run from the repo root with Docker Desktop running:
+1. `make up`. Expected: `alembic upgrade head` applies `0002_phase3_evidence` cleanly.
+2. `make scanner-build`. Expected: the image builds, and its final step confirms all 10 CLIs are on `PATH`.
+   - If a pinned version fails to resolve, bump it in `infra/scanner/Dockerfile` and note it here.
+   - Also check that the wsdl-reader `MethodMeta::location()` / `action()` accessors still match 0.35.0.
+3. `make worker-up && make worker-logs`. Expected: `praman worker on temporal:7233 queue=praman-scans PASSIVE_ONLY=False`.
+4. `make bbot-reconcile`. Expected: `OK` (this also closes Phase 1 check 7).
+   - For any `REMOVE` line, delete that module from `bbot.passive_module_allowlist`.
+   - Rerun `pytest tests/unit/test_policy_gate.py` afterwards.
+5. `make discover-lab`. Expected: `"status": "COMPLETED"` with `inventory_apis.counts.shadow_apis == 2`.
+6. `cd backend && PRAMAN_IT_POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:5433/easm uv run pytest tests/integration/test_discovery_lab.py -v`. Expected: passes. It checks:
+   - AC-3 in Postgres;
+   - evidence and confidence on every row;
+   - audited lab-only fetches;
+   - 2 shadow `:API` nodes in Neo4j.
+7. **Confirm real tool output formats against the parsers.** The unit tests use the documented formats:
+   - `mitmproxy2swagger` honours pre-seeded `x-path-templates` without `ignore:` prefixes;
+   - `openapi-diff --json` key `newEndpoints[].pathUrl/method`;
+   - `retire --outputformat json` key `data[].results[]`;
+   - Semgrep metavariables `$METHOD` / `$PATH` / `$MAPPING`;
+   - BBOT 3.1 `-om json` → `<out>/<name>/output.json` with `dns_children`.
+8. **Not part of these checks:** a passive run against `au.bank.in` (`start_scan --domain au.bank.in --confirm`) is an outward action, run by the developer only when they decide to. Optional keys: `URLSCAN_API_KEY`, `BBOT_SECRETS_PATH`.
+9. **Mode B shapes to confirm:**
+   - the Coroot applications API path and payload (`name`, `types`);
+   - the osquery result-log location on the bank's hosts.

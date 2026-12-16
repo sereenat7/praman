@@ -47,6 +47,13 @@
 | `DEPENDENCY_TRACK_URL` | `http://dtrack-apiserver:8080` | Bank Dependency-Track v5.1+ URL |
 | `LLM_BASE_URL` | `http://vllm:8000/v1` | Private-VPC vLLM/Ollama Endpoint |
 | `SIEM_WEBHOOK_URL` | `http://sim-webhook:9000/siem` | Bank SIEM / Jira / ServiceNow Endpoint |
+| `URLSCAN_API_KEY` / `BBOT_SECRETS_PATH` | optional | optional (higher quotas / more passive sources) |
+| `HOST_INVENTORY_SOURCE` | `sim_osquery://sim/data/osquery_results.log` | `osquery_log:///<osqueryd.results.log>` |
+| `RUNTIME_SERVICE_MAP_SOURCE` | `sim_coroot://sim/data/coroot_applications.json` | `coroot://<host>/<applications API>` |
+| `CODE_ROUTE_SOURCES` / `SBOM_GENERATION_TARGETS` | `sim/services` / empty | bank source trees / `<image or dir:path>@<application>` |
+| `DISCOVERY_ARTIFACT_DIR` | `/var/lib/praman/runs` | shared volume |
+
+Phase 3 details: [`Discovery And Intelligence.md`](Discovery%20And%20Intelligence.md).
 
 ## 3. Database Schemas
 
@@ -57,6 +64,7 @@
 - `tech_detections` (`id UUID PK`, `run_id UUID FK`, `asset_fqdn TEXT`, `category TEXT`, `product TEXT`, `version TEXT`, `confidence FLOAT`, `source_layer TEXT`, `evidence JSONB`)
 - `cve_findings` (`id UUID PK`, `run_id UUID FK`, `cve_id TEXT`, `product TEXT`, `version TEXT`, `cvss FLOAT`, `epss FLOAT`, `in_kev BOOLEAN`, `applicable BOOLEAN`, `ai_verdict TEXT`, `vex_status TEXT`, `risk_score FLOAT`)
 - `snapshot_diffs` (`id UUID PK`, `prev_run_id UUID`, `curr_run_id UUID`, `entity_type TEXT`, `change_type ENUM('ADDED','REMOVED','MODIFIED')`, `summary JSONB`, `created_at TIMESTAMPTZ`)
+- **Phase 3 additions (migration `0002_phase3_evidence`):** `scan_runs.summary JSONB`; `asset_snapshots.attribution_confidence FLOAT`, `internet_facing BOOLEAN`, `infra JSONB`, `evidence JSONB`; `api_snapshots.name TEXT`, `confidence FLOAT`, `evidence JSONB`.
 - `audit_logs` (`id UUID PK`, `actor TEXT`, `role TEXT`, `action TEXT`, `resource TEXT`, `policy_enforced BOOLEAN`, `created_at TIMESTAMPTZ`) — append-only, no `UPDATE`/`DELETE` grants.
 
 ### Neo4j Graph Model
@@ -82,5 +90,5 @@
 
 ## 5. Authentication, Authorization & Security Controls
 - **OIDC/SAML RBAC:** FastAPI validates JWT bearer tokens issued by `AUTH_SSO_INTEGRATION` (`admin`, `analyst`, `auditor`).
-- **Policy Guardrail:** `backend/workers/policy_gate.py` parses `infra/target_policy.yml` before every BBOT/Nuclei invocation. Any target with `passive_only: true` rejects non-passive BBOT flags and blocks `nuclei` execution with a `PolicyViolationError` logged to `audit_logs`.
+- **Policy Guardrail:** `backend/workers/policy_gate.py` parses `infra/target_policy.yml` before every BBOT/Nuclei invocation. Any target with `passive_only: true` rejects non-passive BBOT flags and blocks `nuclei` and `http_fetch` (praman fetching a page itself; lab-only, Phase 3) execution with a `PolicyViolationError` logged to `audit_logs`.
 - **VPC Isolation:** All AI inference (`LLM_BASE_URL`) runs strictly inside the private VPC; outbound internet access from AI/DB containers is disabled.

@@ -21,8 +21,8 @@ It runs in two modes, selected purely by environment variables:
 |---|---|---|
 | 1 | Repo foundation, `TARGET_POLICY` gate, Postgres/Neo4j schemas, core Docker infra | ✅ Done, verified live |
 | 2 | Dual-Mode adapters (6 sim + 11 live), `labbank.local` simulation stack | ✅ Done (Mode A verified live) |
-| 3 | Passive discovery (BBOT, URLScan), tech & API intelligence | ⏳ Next |
-| 4 | Environment classifier, Dependency-Track triage, private LLM judge | ⏳ |
+| 3 | Passive discovery (BBOT, URLScan), tech & API intelligence | ✅ Code complete, unit-verified; live run pending ([details](docs/Discovery%20And%20Intelligence.md)) |
+| 4 | Environment classifier, Dependency-Track triage, private LLM judge | ⏳ Next |
 | 5 | Neo4j attack paths, risk scoring, snapshot diffs, webhooks | ⏳ |
 | 6 | FastAPI gateway, Next.js + Sigma.js dashboard, hardening | ⏳ |
 
@@ -133,6 +133,34 @@ Paste the `access_token` into a JWT decoder; it contains `"roles": ["analyst"]`.
 
 ### 4. Temporal
 The `default` namespace is visible with no workflows yet. Scan workflows arrive in Phase 3.
+
+---
+
+## Phase 3: run discovery
+
+```bash
+make up            # core infra + simulation (as before)
+make scanner-build # build the worker image with every scanner CLI (slow the first time)
+make worker-up     # start the Temporal discovery worker
+make discover-lab  # discover labbank.local; prints the run summary (expect 2 shadow APIs)
+```
+
+Look at the results:
+
+```bash
+# Postgres (port from infra/.env): the latest run's shadow APIs
+docker compose -f infra/docker-compose.yml exec postgres psql -U easm -d easm -c \
+  "SELECT asset_fqdn, base_path, confidence FROM api_snapshots WHERE is_shadow ORDER BY run_id DESC LIMIT 5;"
+```
+```cypher
+// Neo4j Browser (http://127.0.0.1:7474)
+MATCH (a:Asset)-[:EXPOSES_API]->(p:API {is_shadow: true}) RETURN a, p
+MATCH (a:Asset)-[r:RUNS_TECH]->(t:Technology) RETURN a.fqdn, t.product, t.version, r.confidence LIMIT 25
+```
+
+Each run also appears in the Temporal UI (http://127.0.0.1:8088) as `DiscoveryWorkflow`.
+
+**A passive run against the real `au.bank.in`** sends the domain name to third-party datasets (BBOT passive modules, urlscan.io, the Wayback Machine). It never contacts bank hosts beyond DNS, but it is an outward action, so it needs `--confirm`. See [`docs/Discovery And Intelligence.md`](docs/Discovery%20And%20Intelligence.md) §10. Optional API keys: `URLSCAN_API_KEY`, and `BBOT_SECRETS_PATH` (copy of `infra/bbot_secrets.example.yml`).
 
 ---
 
