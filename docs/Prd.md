@@ -31,7 +31,7 @@ This platform delivers an **AI-Powered External Attack Surface, Vulnerability, a
 - **T4.2 (Multi-Hop Attack-Path Tracing):** As an analyst, I want Neo4j graph traversal and plain-language AI explanations tracing how an external asset connects through APIs, technologies, and third-party vendors to critical CVEs.
 
 ### T5: Risk Prioritization & Continuous Monitoring
-- **T5.1 (Multi-Factor Risk Prioritization):** As an analyst, I want a composite risk score (`0–100`) combining CVSS, EPSS, KEV, internet exposure, environment criticality, and Neo4j blast radius.
+- **T5.1 (Multi-Factor Risk Prioritization):** As an analyst, I want a composite risk score (`0–100`) combining CVSS, EPSS, KEV, internet exposure, environment criticality, and Neo4j blast radius. Formula, weights, floors, rounding and edge cases: [`Risk Scoring.md`](Risk%20Scoring.md) (decision record: [`adr/0001-composite-risk-score.md`](adr/0001-composite-risk-score.md)).
 - **T5.2 (Continuous Monitoring & Historical Diffing):** As an administrator, I want scheduled Temporal runs that store immutable PostgreSQL snapshots and emit structural diffs (new assets, ports, APIs, CVEs, third-party changes) to SIEM/Jira/ServiceNow.
 
 ### T6: Centralised Banking Dashboard & Evidence Ledger

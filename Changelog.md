@@ -115,6 +115,26 @@ Organized by sequential build phases (no calendar dates or timeframes).
   - All 6 Mode A adapters report healthy via `adapter_runtime`, including a live OIDC discovery fetch.
 - **Note for Phase 6:** mock-oauth2-server derives `issuer` from the request Host (`http://127.0.0.1:8090/labbank` from the host, `http://mock-oidc:8080/labbank` inside Docker). JWT issuer validation must use the URL the token was obtained through.
 
+### Risk Scoring Specification v0.2 (proposed, awaiting risk-committee sign-off)
+- **Added `docs/Risk Scoring.md` (v0.2):** Composite score built only from published methods:
+  - Exploitation probability `p = max(EPSS, KEV, LEV)` (NIST CSWP 41).
+  - Attack-graph Bayesian-network reachability with AND/OR conditional probabilities (Frigault, Wang, Singhal & Jajodia 2008).
+  - SSVC Deployer tree for the action category (CISA / CMU SEI).
+  - The category sets the `Design.md` band and the path probability sets the position within it.
+  - Worst-case defaults for missing data (SSVC, CVSS v4.0).
+  - CVSS v3.1 Appendix A Roundup at integer precision.
+  - Every constant tagged STANDARD / MEASURED / BANK / JUDGEMENT.
+  - v0.1's judgement-based weights and floors are removed.
+- **Added `docs/Risk Scoring Research.md`:** ECC deep-research report with verified equations, tables and citations (FIRST CVSS v3.1/v4.0, NIST CSWP 41, EPSS v3, Frigault et al. 2008, CERT/CC SSVC, CISA SSVC guide, Allodi & Massacci 2014), plus gaps and caveats.
+- **Added `docs/adr/0001-composite-risk-score.md`:** Decision record with alternatives considered and open questions for the committee (a financial-harm dimension in Human Impact; whether Public PoC counts as Active for internet-facing prod).
+- **Linked** from `docs/Prd.md` T5.1 and `docs/Testing And Verification.md`.
+- **Pending:**
+  - Phase 5 schema migration for the score inputs and attack path.
+  - A versioned rules file.
+  - Bayesian-network inference over Neo4j.
+  - The bank's BIA (Mission and Safety impact per asset).
+  - Calibration of τ and the other judgement constants (coverage/efficiency backtest).
+
 ### Phase Status Tracker
 - **Phase 1 (Foundation & Policy Gate):** Complete. Static checks, 135 unit tests and 6 live integration tests pass. Only the BBOT allowlist reconciliation remains, deferred to Phase 3.
 - **Phase 2 (Dual-Mode Adapters & Sim):** Complete for Mode A. 247 unit tests pass and the sim stack is verified live. Mode B payload shapes still need confirming against the bank's systems before cutover.

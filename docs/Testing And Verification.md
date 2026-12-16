@@ -7,7 +7,7 @@ Executed on any developer machine via `pytest tests/unit`, `ruff`, `mypy`, `pnpm
 - **`TARGET_POLICY` Gate Tests:** Confirm active BBOT modules (`spider`, `paramminer`) and `nuclei` raise `PolicyViolationError` when target is `au.bank.in` (`PASSIVE_ONLY=true`), and succeed only for `labbank.local`.
 - **Adapter Contract Tests:** Verify Mode A (`sim/`) and Mode B (mocked HTTP) adapters return identical Pydantic DTO schemas.
 - **Parser & Diff Unit Tests:** Validate BBOT JSON event parsing, `wappalyzergo`/`retire.js` normalization, CycloneDX SBOM parsing, `mitmproxy2swagger` + `openapi-diff` shadow-API detection, and PostgreSQL structural diff logic.
-- **ML & Risk Scorer Tests:** Verify Snorkel LF voting, sparse DNS-only -> `Unclassified (Low Confidence)`, deterministic multi-factor risk scoring (`0–100`), and LLM JSON output schema validation using mocked `LLM_BASE_URL` responses.
+- **ML & Risk Scorer Tests:** Verify Snorkel LF voting, sparse DNS-only -> `Unclassified (Low Confidence)`, deterministic multi-factor risk scoring (`0–100`; required cases in [`Risk Scoring.md`](Risk%20Scoring.md) §11), and LLM JSON output schema validation using mocked `LLM_BASE_URL` responses.
 - **FastAPI RBAC & Schema Tests:** Verify JWT role enforcement (`401` unauthenticated, `403` `auditor` on `POST /scans/trigger`).
 - **Frontend Unit & Type Tests:** Verify TypeScript compilation, Sigma.js graph transformer logic, and inventory table rendering.
 
