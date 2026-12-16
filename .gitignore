@@ -21,3 +21,6 @@ infra/bbot_secrets.yml
 
 # OS
 .DS_Store
+
+# Phase 3 discovery run artifacts
+/var/

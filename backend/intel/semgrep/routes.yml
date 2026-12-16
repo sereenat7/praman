@@ -1,0 +1,62 @@
+# praman T2.2: HTTP route definitions in source code.
+# Each rule binds $PATH and either $METHOD or $MAPPING; intel/api_inventory.py
+# parse_semgrep_routes() turns the matches into (method, path) routes that raise
+# shadow-API confidence when a runtime-only endpoint is also defined in code.
+rules:
+  - id: praman.routes.python-decorator-route
+    languages: [python]
+    severity: INFO
+    message: "route $METHOD $PATH"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.$METHOD($PATH, ...)
+              def $FUNC(...): ...
+          - pattern: |
+              @$APP.$METHOD($PATH, ...)
+              async def $FUNC(...): ...
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(get|post|put|delete|patch)$
+
+  - id: praman.routes.flask-route-methods
+    languages: [python]
+    severity: INFO
+    message: "route $METHOD $PATH"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.route($PATH, ..., methods=[..., $METHOD, ...], ...)
+              def $FUNC(...): ...
+          - pattern: |
+              @$APP.route($PATH, ..., methods=[..., $METHOD, ...], ...)
+              async def $FUNC(...): ...
+
+  - id: praman.routes.express-route
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "route $METHOD $PATH"
+    patterns:
+      - pattern: $APP.$METHOD($PATH, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(get|post|put|delete|patch)$
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^["'`]/
+
+  - id: praman.routes.spring-mapping
+    languages: [java]
+    severity: INFO
+    message: "route $MAPPING $PATH"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$MAPPING($PATH)
+              $RET $FUNC(...) { ... }
+          - pattern: |
+              @$MAPPING(value = $PATH, ...)
+              $RET $FUNC(...) { ... }
+      - metavariable-regex:
+          metavariable: $MAPPING
+          regex: ^(Get|Post|Put|Delete|Patch)Mapping$

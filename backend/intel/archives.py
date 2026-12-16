@@ -27,6 +27,7 @@ from typing import Any, Final
 from urllib.parse import quote, urlsplit
 
 import httpx
+from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 from adapters.base import AdapterError, AdapterErrorCode, normalise_hostname
 from intel.models import ArchivedScript, CapturedResponse, Evidence, TlsCertificate
@@ -72,12 +73,15 @@ async def archive_get(
 # --------------------------------------------------------------------------- urlscan.io
 
 
-@dataclass(frozen=True)
-class UrlscanHit:
+class UrlscanHit(BaseModel):
+    """One existing public urlscan.io scan (search result)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
     uuid: str
     url: str
     fqdn: str
-    scanned_at: datetime
+    scanned_at: AwareDatetime
     ip: str | None
     asn: str | None
     asn_name: str | None

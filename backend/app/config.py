@@ -72,6 +72,30 @@ class Settings(BaseSettings):
     waf_stream_token: SecretStr | None = Field(default=None, alias="WAF_STREAM_TOKEN")
     dtrack_api_key: SecretStr | None = Field(default=None, alias="DTRACK_API_KEY")
     pixie_api_key: SecretStr | None = Field(default=None, alias="PX_API_KEY")
+    coroot_api_key: SecretStr | None = Field(default=None, alias="COROOT_API_KEY")
+
+    # Phase 3 discovery (L1/L2).
+    urlscan_api_key: SecretStr | None = Field(default=None, alias="URLSCAN_API_KEY")
+    bbot_secrets_path: Path | None = Field(default=None, alias="BBOT_SECRETS_PATH")
+    discovery_artifact_dir: Path = Field(
+        default=REPO_ROOT / "var" / "runs", alias="DISCOVERY_ARTIFACT_DIR"
+    )
+    """Per-run intermediate files shared by discovery activities (a shared volume in prod)."""
+    host_inventory_source: str = Field(
+        default="sim_osquery://sim/data/osquery_results.log", alias="HOST_INVENTORY_SOURCE"
+    )
+    runtime_service_map_source: str = Field(
+        default="sim_coroot://sim/data/coroot_applications.json",
+        alias="RUNTIME_SERVICE_MAP_SOURCE",
+    )
+    code_route_sources: str = Field(default="sim/services", alias="CODE_ROUTE_SOURCES")
+    """Comma-separated source trees Semgrep scans for route definitions (T2.2)."""
+    sbom_generation_targets: str = Field(default="", alias="SBOM_GENERATION_TARGETS")
+    """Comma-separated ``<image-ref or dir:path>@<application>`` for syft/cdxgen (Mode B)."""
+    max_capture_hosts: int = Field(default=50, ge=0, le=1000, alias="MAX_CAPTURE_HOSTS")
+    scanner_tool_timeout_seconds: float = Field(
+        default=3600.0, gt=0, alias="SCANNER_TOOL_TIMEOUT_SECONDS"
+    )
 
     postgres_dsn: str = Field(
         default="postgresql+asyncpg://easm:easm@postgres:5432/easm", alias="POSTGRES_DSN"

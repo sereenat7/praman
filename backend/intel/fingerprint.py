@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final
 
-from adapters.base import AssetRecord, CloudResource, SbomDocument
+from adapters.base import AssetRecord, CloudResource, SbomComponent, SbomDocument
 from intel.confidence import SourceLayer, tech_confidence
 from intel.infra import providers_for
 from intel.models import CapturedResponse, Evidence, HostObservation, TechCategory, TechFinding
@@ -241,33 +241,47 @@ def sbom_findings(
             hosts_by_app.setdefault(asset.application, []).append(asset.fqdn)
     findings: list[TechFinding] = []
     for sbom in sboms:
+        reference = f"{sbom.project_name} sha256={sbom.sha256[:16]}"
         for fqdn in sorted(hosts_by_app.get(sbom.project_name, [])):
-            for component in sbom.components:
-                product = (
-                    f"{component.group}:{component.name}" if component.group else component.name
-                )
-                findings.append(
-                    TechFinding(
-                        fqdn=fqdn,
-                        category=(
-                            TechCategory.OS
-                            if component.type == "operating-system"
-                            else TechCategory.LIBRARY
-                        ),
-                        product=product,
-                        version=component.version,
-                        confidence=tech_confidence(SourceLayer.SBOM),
-                        source_layer=SourceLayer.SBOM.value,
-                        evidence=(
-                            Evidence(
-                                source=source,
-                                kind="sbom_component",
-                                value=component.purl or f"{product}@{component.version or '?'}",
-                                reference=f"{sbom.project_name} sha256={sbom.sha256[:16]}",
-                            ),
-                        ),
-                    )
-                )
+            findings += sbom_findings_for_components(
+                fqdn, sbom.components, source=source, reference=reference
+            )
+    return findings
+
+
+def sbom_findings_for_components(
+    fqdn: str,
+    components: Sequence[SbomComponent],
+    *,
+    source: str,
+    reference: str | None = None,
+) -> list[TechFinding]:
+    """One SBOM-layer finding per component (CI SBOMs, syft and cdxgen share this path)."""
+    findings: list[TechFinding] = []
+    for component in components:
+        product = f"{component.group}:{component.name}" if component.group else component.name
+        findings.append(
+            TechFinding(
+                fqdn=fqdn,
+                category=(
+                    TechCategory.OS
+                    if component.type == "operating-system"
+                    else TechCategory.LIBRARY
+                ),
+                product=product,
+                version=component.version,
+                confidence=tech_confidence(SourceLayer.SBOM),
+                source_layer=SourceLayer.SBOM.value,
+                evidence=(
+                    Evidence(
+                        source=source,
+                        kind="sbom_component",
+                        value=component.purl or f"{product}@{component.version or '?'}",
+                        reference=reference or source,
+                    ),
+                ),
+            )
+        )
     return findings
 
 

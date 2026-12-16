@@ -400,7 +400,12 @@ def parse_semgrep_routes(report: Mapping[str, Any]) -> list[CodeRoute]:
             continue
         metavars = (result.get("extra") or {}).get("metavars") or {}
         raw_path = _metavar(metavars, "$PATH")
-        method = _metavar(metavars, "$METHOD") or _method_from_rule(str(result.get("check_id", "")))
+        mapping = _metavar(metavars, "$MAPPING")  # Spring @GetMapping / @PostMapping ...
+        method = (
+            _metavar(metavars, "$METHOD")
+            or (mapping[: -len("Mapping")] if mapping and mapping.endswith("Mapping") else None)
+            or _method_from_rule(str(result.get("check_id", "")))
+        )
         if not raw_path or not method:
             continue
         path = raw_path.strip()
@@ -416,7 +421,7 @@ def parse_semgrep_routes(report: Mapping[str, Any]) -> list[CodeRoute]:
             path = "/" + path
         routes.append(
             CodeRoute(
-                method=method.upper(),
+                method=method.strip("\"'").upper(),
                 path=path,
                 file=str(result.get("path", "")),
                 line=int((result.get("start") or {}).get("line", 0)),
