@@ -23,7 +23,7 @@ setup: ## One-time: create infra/.env and install backend dependencies
 
 up: ## Start core infra + Mode A simulation, then migrate
 	$(COMPOSE) up -d --build --wait
-	@$(MAKE) --no-print-directory migrate
+	@"$(MAKE)" --no-print-directory migrate
 
 down: ## Stop everything (data kept)
 	$(COMPOSE) down
