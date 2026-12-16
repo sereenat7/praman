@@ -53,6 +53,18 @@ SET a.last_seen_run = $run_id,
     a.internet_facing = $internet_facing
 """
 
+SET_ASSET_EDGE: Final[LiteralString] = """
+MERGE (a:Asset {fqdn: $fqdn})
+ON CREATE SET a.first_seen_run = $run_id
+SET a.last_seen_run = $run_id,
+    a.cdn = $cdn,
+    a.waf = $waf,
+    a.cloud_provider = $cloud_provider,
+    a.dns_security = $dns_security,
+    a.tls_issuer = $tls_issuer,
+    a.tls_not_after = $tls_not_after
+"""
+
 LINK_ASSET_IP: Final[LiteralString] = """
 MERGE (a:Asset {fqdn: $fqdn})
 ON CREATE SET a.first_seen_run = $run_id
@@ -232,6 +244,33 @@ class Neo4jRepository:
                     None if attribution_confidence is None else _confidence(attribution_confidence)
                 ),
                 "internet_facing": internet_facing,
+            },
+        )
+
+    async def set_asset_edge(
+        self,
+        *,
+        run_id: str,
+        fqdn: str,
+        cdn: str | None,
+        waf: str | None,
+        cloud_provider: str | None,
+        dns_security: Mapping[str, Any] | None,
+        tls_issuer: str | None,
+        tls_not_after: str | None,
+    ) -> None:
+        """T1.2 edge properties of an asset (Phase 3)."""
+        await self._write(
+            SET_ASSET_EDGE,
+            {
+                "run_id": run_id,
+                "fqdn": fqdn.lower().rstrip("."),
+                "cdn": cdn,
+                "waf": waf,
+                "cloud_provider": cloud_provider,
+                "dns_security": None if dns_security is None else _evidence(dns_security),
+                "tls_issuer": tls_issuer,
+                "tls_not_after": tls_not_after,
             },
         )
 
