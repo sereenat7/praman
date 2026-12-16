@@ -1,0 +1,9 @@
+{
+  "_comment": "Mode A stand-in for the Coroot service map: application name (= CMDB application) and the runtime types Coroot's eBPF agent observed.",
+  "applications": [
+    {"name": "payments-service", "types": ["java"]},
+    {"name": "netbanking-web", "types": ["nodejs", "nginx"]},
+    {"name": "corebanking-soap", "types": ["java", "postgres"]},
+    {"name": "customer-graphql", "types": ["python", "redis"]}
+  ]
+}
