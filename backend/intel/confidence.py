@@ -41,6 +41,8 @@ class SourceLayer(StrEnum):
     """A response header naming product *and* version (e.g. ``Server: nginx/1.25.3``)."""
     DNS_CNAME = "dns_cname"
     """A CNAME into a provider's namespace (e.g. ``*.cloudfront.net``)."""
+    ASN_REGISTRY = "asn_registry"
+    """The IP sits in address space registered to the provider (RIR / ASN data)."""
     JS_LIBRARY_CONTENT = "js_library_content"
     """retire.js matched the script body or hash."""
     WAPPALYZER_LIVE = "wappalyzer_live"
@@ -60,6 +62,7 @@ TECH_CONFIDENCE: Final[dict[SourceLayer, float]] = {
     SourceLayer.CLOUD_INVENTORY: 0.95,  # [MEASURED] provider API
     SourceLayer.HTTP_HEADER_VERSIONED: 0.90,  # [JUDGEMENT] headers can be spoofed/stale
     SourceLayer.DNS_CNAME: 0.90,  # [JUDGEMENT] CNAME into provider namespace
+    SourceLayer.ASN_REGISTRY: 0.85,  # [JUDGEMENT] provider-owned IP space, service inferred
     SourceLayer.JS_LIBRARY_CONTENT: 0.85,  # [JUDGEMENT] content/hash signature
     SourceLayer.WAPPALYZER_LIVE: 0.80,  # [JUDGEMENT] pattern match, fresh response
     SourceLayer.WAPPALYZER_ARCHIVED: 0.75,  # [JUDGEMENT] pattern match, third-party capture
@@ -116,7 +119,7 @@ ATTRIBUTION_WEIGHTS: Final[dict[str, float]] = {
     "code_or_email_mention": 0.30,  # [JUDGEMENT]
 }
 
-SHADOW_ATTRIBUTION_THRESHOLD: Final = 0.50
+SHADOW_ATTRIBUTION_THRESHOLD: Final = 0.60
 """Hosts below this are reported as *candidates*, not bank-owned shadow assets."""
 # [JUDGEMENT] calibrate against analyst confirmations in Phase 4.
 
