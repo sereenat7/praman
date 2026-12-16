@@ -1,6 +1,7 @@
 """TARGET_POLICY enforcement gate (L0).
 
-Every BBOT, URLScan.io and Nuclei invocation is evaluated here before it runs.
+Every BBOT, URLScan.io, Nuclei and lab HTTP-fetch invocation is evaluated here
+before it runs.
 The gate is deny-by-default:
 
 * A target that matches no scope in ``infra/target_policy.yml`` is rejected.
@@ -12,6 +13,9 @@ The gate is deny-by-default:
   passive-only, regardless of the policy file.
 * Nuclei additionally requires the scope to list ``nuclei`` as an allowed tool
   and the current time to fall inside an authorized window.
+* ``http_fetch`` (praman requesting a page itself, used to fingerprint the lab)
+  follows the same rules as Nuclei: never on a passive-only scope, never while
+  ``PASSIVE_ONLY=true``, and only inside an authorized window.
 
 Each decision, allow or deny, is written to the append-only ``audit_logs``
 ledger by :meth:`PolicyGate.enforce_bbot` / :meth:`PolicyGate.enforce_nuclei` /
@@ -47,6 +51,12 @@ class Tool(StrEnum):
     BBOT = "bbot"
     URLSCAN = "urlscan"
     NUCLEI = "nuclei"
+    HTTP_FETCH = "http_fetch"
+    """praman sends its own HTTP request to the target (lab fingerprinting only)."""
+
+
+ACTIVE_TOOLS: frozenset[Tool] = frozenset({Tool.NUCLEI, Tool.HTTP_FETCH})
+"""Tools that send traffic to the target itself. Forbidden on passive-only scopes."""
 
 
 class UrlscanOperation(StrEnum):
@@ -240,8 +250,11 @@ class TargetPolicy(BaseModel):
                         f"scope {scope.name!r} covers {protected} but is not passive_only; "
                         f"{protected} is passive-only in every mode"
                     )
-                if covers and Tool.NUCLEI in scope.allowed_tools:
-                    raise ValueError(f"scope {scope.name!r} may not allow nuclei on {protected}")
+                for tool in sorted(ACTIVE_TOOLS & set(scope.allowed_tools)):
+                    if covers:
+                        raise ValueError(
+                            f"scope {scope.name!r} may not allow {tool.value} on {protected}"
+                        )
         return self
 
 
@@ -833,43 +846,56 @@ class PolicyGate:
     # -- Nuclei --------------------------------------------------------------------------------
 
     def check_nuclei(self, targets: Sequence[str], *, at: datetime | None = None) -> PolicyDecision:
+        return self._check_active(Tool.NUCLEI, targets, at=at)
+
+    # -- lab HTTP fetch ------------------------------------------------------------------------
+
+    def check_http_fetch(
+        self, targets: Sequence[str], *, at: datetime | None = None
+    ) -> PolicyDecision:
+        """praman requesting a URL itself. Targets may be hostnames or full URLs."""
+        return self._check_active(Tool.HTTP_FETCH, targets, at=at)
+
+    def _check_active(
+        self, tool: Tool, targets: Sequence[str], *, at: datetime | None
+    ) -> PolicyDecision:
         moment = at or datetime.now(UTC)
         if moment.tzinfo is None:
-            raise ValueError("check_nuclei requires a timezone-aware timestamp")
+            raise ValueError(f"{tool.value} checks require a timezone-aware timestamp")
         if self._global_passive_only:
             raise PolicyViolationError(
                 ViolationCode.GLOBAL_PASSIVE_ONLY,
-                "PASSIVE_ONLY=true: nuclei is disabled for every target",
-                tool=Tool.NUCLEI,
+                f"PASSIVE_ONLY=true: {tool.value} is disabled for every target",
+                tool=tool,
                 targets=targets,
             )
         # Passive-only targets are rejected before the tool allow-list so the reason is explicit.
-        resolved = [self._resolve(t, tool=Tool.NUCLEI) for t in targets] if targets else []
+        resolved = [self._resolve(t, tool=tool) for t in targets] if targets else []
         if not resolved:
             raise PolicyViolationError(
-                ViolationCode.INVALID_TARGET, "nuclei invocation has no targets", tool=Tool.NUCLEI
+                ViolationCode.INVALID_TARGET, f"{tool.value} invocation has no targets", tool=tool
             )
         for item in resolved:
             if item.scope.passive_only:
                 raise PolicyViolationError(
                     ViolationCode.PASSIVE_ONLY_TARGET,
-                    f"nuclei is forbidden on passive-only scope {item.scope.name!r}",
-                    tool=Tool.NUCLEI,
+                    f"{tool.value} is forbidden on passive-only scope {item.scope.name!r}",
+                    tool=tool,
                     targets=[item.target.raw],
                     details={"scope": item.scope.name},
                 )
-        self._resolve_all(targets, tool=Tool.NUCLEI)
+        self._resolve_all(targets, tool=tool)
         for item in resolved:
             if not item.scope.is_authorized_at(moment):
                 raise PolicyViolationError(
                     ViolationCode.OUTSIDE_AUTHORIZED_WINDOW,
                     f"no authorized window for scope {item.scope.name!r} at {moment.isoformat()}",
-                    tool=Tool.NUCLEI,
+                    tool=tool,
                     targets=[item.target.raw],
                     details={"scope": item.scope.name, "at": moment.isoformat()},
                 )
         return PolicyDecision(
-            tool=Tool.NUCLEI,
+            tool=tool,
             targets=tuple(targets),
             scopes=tuple(sorted({r.scope.name for r in resolved})),
             passive_enforced=False,
@@ -916,6 +942,24 @@ class PolicyGate:
     ) -> PolicyDecision:
         return await self._audited(
             Tool.NUCLEI, targets, actor, role, audit, lambda: self.check_nuclei(targets, at=at)
+        )
+
+    async def enforce_http_fetch(
+        self,
+        targets: Sequence[str],
+        *,
+        actor: str,
+        role: str,
+        audit: AuditSink,
+        at: datetime | None = None,
+    ) -> PolicyDecision:
+        return await self._audited(
+            Tool.HTTP_FETCH,
+            targets,
+            actor,
+            role,
+            audit,
+            lambda: self.check_http_fetch(targets, at=at),
         )
 
     async def _audited(

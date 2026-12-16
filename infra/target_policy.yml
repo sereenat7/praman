@@ -1,7 +1,7 @@
 # Praman TARGET_POLICY — single source of truth for what every scanner may touch.
 #
-# Enforced by backend/workers/policy_gate.py before EVERY BBOT, URLScan.io and
-# Nuclei invocation. Default action is DENY: a target that matches no scope below
+# Enforced by backend/workers/policy_gate.py before EVERY BBOT, URLScan.io,
+# Nuclei and lab HTTP-fetch invocation. Default action is DENY: a target that matches no scope below
 # is rejected and the attempt is written to the append-only audit_logs table.
 #
 # Invariant (enforced in code, cannot be relaxed here): au.bank.in and all its
@@ -41,6 +41,9 @@ scopes:
     allowed_tools:
       - bbot
       - nuclei
+      # praman fetches lab pages itself to fingerprint them (Phase 3, T3.1).
+      # Never permitted on passive-only scopes; enforced in policy_gate.py.
+      - http_fetch
     always_authorized: true
     authorized_windows: []
 

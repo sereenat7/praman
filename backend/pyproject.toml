@@ -33,7 +33,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["app", "workers", "adapters", "db"]
+packages = ["app", "workers", "adapters", "db", "intel"]
 
 [tool.uv]
 package = true

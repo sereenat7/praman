@@ -41,7 +41,7 @@ migrate: ## Apply Postgres migrations and Neo4j schema
 	cd backend && $(LIVE_ENV) uv run alembic upgrade head && $(LIVE_ENV) uv run python -m db.bootstrap_graph
 
 lint: ## ruff + mypy (strict)
-	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app workers adapters db tests
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app workers adapters db intel tests
 
 test: ## Unit tests (no Docker needed)
 	cd backend && uv run pytest tests/unit -q
