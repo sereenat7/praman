@@ -18,14 +18,16 @@ BACKEND = Path(__file__).resolve().parents[2]
 EXPECTED_COLUMNS: dict[str, set[str]] = {
     "scan_runs": {
         "id", "target_scope", "mode", "policy_hash", "status", "started_at", "completed_at",
+        "summary",
     },
     "asset_snapshots": {
         "id", "run_id", "fqdn", "ip", "asn", "environment", "env_confidence", "env_tier",
         "is_shadow", "attribution_source", "risk_score", "raw_hash",
+        "attribution_confidence", "internet_facing", "infra", "evidence",
     },
     "api_snapshots": {
         "id", "run_id", "asset_fqdn", "protocol", "base_path", "version", "auth_type",
-        "exposure", "is_documented", "is_shadow", "spec_diff",
+        "exposure", "is_documented", "is_shadow", "spec_diff", "name", "confidence", "evidence",
     },
     "tech_detections": {
         "id", "run_id", "asset_fqdn", "category", "product", "version", "confidence",
@@ -70,6 +72,9 @@ def _migration_tables(sql: str) -> dict[str, set[str]]:
             if line and not line.startswith(("CONSTRAINT", "PRIMARY", "FOREIGN", "CHECK")):
                 cols.add(line.split()[0])
         out[match.group(1)] = cols
+    # Later revisions extend tables with ALTER TABLE ... ADD COLUMN.
+    for match in re.finditer(r"ALTER TABLE (\w+) ADD COLUMN (\w+)", sql):
+        out.setdefault(match.group(1), set()).add(match.group(2))
     return out
 
 
@@ -114,9 +119,15 @@ def test_downgrade_sql_reverses_everything() -> None:
     cfg.set_main_option("sqlalchemy.url", "postgresql+asyncpg://u:p@localhost/praman")
     buffer = io.StringIO()
     cfg.output_buffer = buffer
-    command.downgrade(cfg, "0001_initial_schema:base", sql=True)
+    command.downgrade(cfg, "0002_phase3_evidence:base", sql=True)
     sql = buffer.getvalue()
     for table in EXPECTED_COLUMNS:
         assert f"DROP TABLE {table}" in sql
     for enum in ("scan_mode", "api_protocol", "change_type"):
         assert f"DROP TYPE {enum}" in sql
+
+
+def test_phase3_columns_carry_range_checks(upgrade_sql: str) -> None:
+    assert "ck_asset_snapshots_attribution_confidence_range" in upgrade_sql
+    assert "ck_api_snapshots_confidence_range" in upgrade_sql
+    assert "ALTER TABLE scan_runs ADD COLUMN summary JSONB" in upgrade_sql

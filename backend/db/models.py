@@ -113,6 +113,10 @@ class ScanRun(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    summary: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    """Run statistics, skipped sources and the confidence-table version (Phase 3)."""
 
     __table_args__ = (
         CheckConstraint(
@@ -143,9 +147,21 @@ class AssetSnapshot(Base):
     attribution_source: Mapped[str | None] = mapped_column(Text)
     risk_score: Mapped[float | None] = mapped_column(Float)
     raw_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    attribution_confidence: Mapped[float | None] = mapped_column(Float)
+    internet_facing: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    infra: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    """T1.2 profile: IPs/ASN, CDN, WAF, cloud, DNS security records, TLS certificates."""
+    evidence: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
 
     __table_args__ = (
         _confidence("env_confidence", nullable=True),
+        _confidence("attribution_confidence", nullable=True),
         _risk("risk_score"),
         Index("ix_asset_snapshots_run_id_fqdn", "run_id", "fqdn"),
     )
@@ -173,8 +189,16 @@ class ApiSnapshot(Base):
     )
     is_shadow: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     spec_diff: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    name: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[float | None] = mapped_column(Float)
+    evidence: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
 
-    __table_args__ = (Index("ix_api_snapshots_run_id_asset_fqdn", "run_id", "asset_fqdn"),)
+    __table_args__ = (
+        _confidence("confidence", nullable=True),
+        Index("ix_api_snapshots_run_id_asset_fqdn", "run_id", "asset_fqdn"),
+    )
 
 
 class TechDetection(Base):
