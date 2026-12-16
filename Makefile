@@ -12,7 +12,8 @@ LIVE_ENV := POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/eas
 	NEO4J_URI=bolt://127.0.0.1:7687 \
 	AUTH_SSO_INTEGRATION=oidc_mock://http://127.0.0.1:8090/labbank
 
-.PHONY: help setup up down reset ps logs migrate test lint integration verify sim-check urls
+.PHONY: help setup up down reset ps logs migrate test lint integration verify sim-check urls \
+	scanner-build worker-up worker-logs discover-lab bbot-reconcile
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -66,3 +67,21 @@ urls: ## Print the local web UIs
 	@echo "Dependency-Track  http://127.0.0.1:8082   (first login admin / admin)"
 	@echo "Mock OIDC         http://127.0.0.1:8090/labbank/.well-known/openid-configuration"
 	@echo "Webhook sink      http://127.0.0.1:9000/received/siem"
+
+# --------------------------------------------------------------------- Phase 3 discovery
+WORKER := $(COMPOSE) --profile worker
+
+scanner-build: ## Build the discovery worker image with every scanner CLI (slow the first time)
+	$(WORKER) build praman-worker
+
+worker-up: ## Start the discovery worker (run `make up` first)
+	$(WORKER) up -d --wait praman-worker
+
+worker-logs: ## Follow the discovery worker logs
+	$(WORKER) logs -f praman-worker
+
+discover-lab: ## Run Phase 3 discovery against the simulated bank (labbank.local)
+	$(WORKER) exec -T praman-worker python -m workers.start_scan --lab
+
+bbot-reconcile: ## Check the BBOT passive allowlist against the installed BBOT version
+	$(WORKER) exec -T praman-worker sh -c 'bbot -l -rf passive > /tmp/passive.txt && python -m workers.bbot_reconcile /tmp/passive.txt'

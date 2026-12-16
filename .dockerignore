@@ -1,0 +1,13 @@
+# Build context for infra/scanner/Dockerfile (built from the repo root).
+.git
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+var/
+frontend/node_modules
+infra/.env
+infra/bbot_secrets.yml
+*.log
+!sim/data/osquery_results.log

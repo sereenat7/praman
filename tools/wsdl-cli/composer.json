@@ -1,0 +1,14 @@
+{
+    "name": "praman/wsdl-reader-cli",
+    "description": "praman T2.2: list WSDL services and SOAP operations via php-soap/wsdl-reader",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "php-soap/wsdl-reader": "0.35.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
