@@ -32,7 +32,13 @@ RUN go mod init praman.local/wappalyzer-cli \
       github.com/projectdiscovery/cloudlist/cmd/cloudlist@${CLOUDLIST_VERSION}
 
 # ---------------------------------------------------------------- PHP wsdl-reader
-FROM composer:2 AS php-tools
+FROM php:${PHP_VERSION}-cli-bookworm AS php-tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git unzip libxml2-dev libxslt1-dev \
+ && rm -rf /var/lib/apt/lists/* \
+ && docker-php-ext-install -j$(nproc) soap xsl bcmath \
+ && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
+ && composer --version
 WORKDIR /opt/wsdl-cli
 COPY tools/wsdl-cli/composer.json tools/wsdl-cli/wsdl-reader-cli.php ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist
