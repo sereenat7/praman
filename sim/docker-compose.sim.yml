@@ -115,7 +115,7 @@ services:
         aliases: [sim-webhook]
     restart: unless-stopped
 
-  # Phase 3 discovery worker: Temporal worker + every scanner CLI (infra/scanner/Dockerfile).
+  # Temporal discovery + Phase 4 analysis worker with scanner CLIs.
   # Opt-in because the image is large: `make worker-up` (profile "worker").
   # PASSIVE_ONLY=false lets it fetch labbank.local pages itself; au.bank.in stays
   # passive-only regardless (enforced in workers/policy_gate.py, not by this flag).
@@ -124,7 +124,7 @@ services:
     build:
       context: ..
       dockerfile: infra/scanner/Dockerfile
-    image: praman/scanner:0.3.0
+    image: praman/scanner:0.4.0
     environment:
       PLATFORM_MODE: A
       PASSIVE_ONLY: "false"
@@ -135,9 +135,12 @@ services:
       AUTH_SSO_INTEGRATION: oidc_mock://http://mock-oidc:8080/labbank
       URLSCAN_API_KEY: "${URLSCAN_API_KEY:-}"
       BBOT_SECRETS_PATH: "${BBOT_SECRETS_PATH:-}"
+      DTRACK_API_KEY: "${DTRACK_API_KEY:-}"
+      DTRACK_SYNC_ENABLED: "${DTRACK_SYNC_ENABLED:-true}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-http://vllm:8000/v1}"
     volumes:
       - ../sim:/opt/praman/sim:ro
-      - ../infra/target_policy.yml:/opt/praman/infra/target_policy.yml:ro
+      - ../infra:/opt/praman/infra:ro
       - praman-runs:/var/lib/praman/runs
     depends_on:
       postgres:

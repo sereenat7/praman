@@ -43,6 +43,25 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
     "audit_logs": {
         "id", "actor", "role", "action", "resource", "policy_enforced", "details", "created_at",
     },
+    "findings": {
+        "id", "run_id", "kind", "dedup_key", "asset_name", "component_name",
+        "component_version", "component_purl", "identifier", "primary_source",
+        "primary_confidence", "sources", "duplicate_count", "evidence", "cvss_base",
+        "cvss_vector", "epss", "in_kev", "kev_sources", "vex_state", "vex_accepted_by",
+        "vex_accepted_at", "ai_applicability_probability", "ai_justification",
+        "fixed_versions", "created_at",
+    },
+    "remediation_guidance": {
+        "id", "finding_id", "recommended_version", "compensating_controls", "generated_by",
+        "model_id", "created_at",
+    },
+    "env_feedback": {
+        "id", "asset_fqdn", "environment", "verified_by", "verified_at", "features",
+    },
+    "environment_classifications": {
+        "id", "run_id", "asset_fqdn", "environment", "confidence", "classifier_tier",
+        "details", "created_at",
+    },
 }  # fmt: skip
 
 
@@ -119,7 +138,7 @@ def test_downgrade_sql_reverses_everything() -> None:
     cfg.set_main_option("sqlalchemy.url", "postgresql+asyncpg://u:p@localhost/praman")
     buffer = io.StringIO()
     cfg.output_buffer = buffer
-    command.downgrade(cfg, "0002_phase3_evidence:base", sql=True)
+    command.downgrade(cfg, "head:base", sql=True)
     sql = buffer.getvalue()
     for table in EXPECTED_COLUMNS:
         assert f"DROP TABLE {table}" in sql

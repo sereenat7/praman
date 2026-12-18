@@ -12,6 +12,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, ClassVar
 
+import sqlalchemy as sa
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -278,6 +279,166 @@ class SnapshotDiff(Base):
     __table_args__ = (Index("ix_snapshot_diffs_curr_run_id", "curr_run_id"),)
 
 
+class Finding(Base):
+    """Phase 4: Deduplicated findings per run with multi-source evidence.
+
+    One row per unique issue per run. The dedup_key is deterministic per finding kind
+    (Architecture §3.3). primary_source and primary_confidence come from the highest-
+    confidence observation; all observations are retained in sources/evidence.
+    """
+
+    __tablename__ = "findings"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    dedup_key: Mapped[str] = mapped_column(Text, nullable=False)
+    asset_name: Mapped[str] = mapped_column(Text, nullable=False)
+    component_name: Mapped[str | None] = mapped_column(Text)
+    component_version: Mapped[str | None] = mapped_column(Text)
+    component_purl: Mapped[str | None] = mapped_column(Text)
+    identifier: Mapped[str] = mapped_column(Text, nullable=False)
+    """CVE-*, MAL-*, check id, or advisory id."""
+    primary_source: Mapped[str] = mapped_column(Text, nullable=False)
+    primary_confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    sources: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    duplicate_count: Mapped[int] = mapped_column(
+        sa.Integer, nullable=False, server_default=text("1")
+    )
+    evidence: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    # CVE-specific fields (nullable for other kinds)
+    cvss_base: Mapped[Any | None] = mapped_column(sa.NUMERIC)
+    cvss_vector: Mapped[str | None] = mapped_column(Text)
+    epss: Mapped[Any | None] = mapped_column(sa.NUMERIC)
+    in_kev: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    kev_sources: Mapped[list[str] | None] = mapped_column(sa.ARRAY(Text))
+    vex_state: Mapped[str | None] = mapped_column(Text)
+    vex_accepted_by: Mapped[str | None] = mapped_column(Text)
+    vex_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ai_applicability_probability: Mapped[Any | None] = mapped_column(sa.NUMERIC)
+    ai_justification: Mapped[str | None] = mapped_column(Text)
+    fixed_versions: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        _confidence("primary_confidence"),
+        CheckConstraint(
+            "cvss_base IS NULL OR (cvss_base >= 0.0 AND cvss_base <= 10.0)",
+            name="cvss_base_range",
+        ),
+        CheckConstraint(
+            "epss IS NULL OR (epss >= 0.0 AND epss <= 1.0)",
+            name="epss_range",
+        ),
+        CheckConstraint(
+            "ai_applicability_probability IS NULL OR "
+            "(ai_applicability_probability >= 0.0 AND ai_applicability_probability <= 1.0)",
+            name="ai_applicability_range",
+        ),
+        CheckConstraint("duplicate_count >= 1", name="duplicate_count_positive"),
+        sa.UniqueConstraint("run_id", "dedup_key", name="uq_findings_run_dedup"),
+        Index("ix_findings_run_id", "run_id"),
+        Index("ix_findings_kind", "kind"),
+        Index("ix_findings_identifier", "identifier"),
+    )
+
+
+class RemediationGuidance(Base):
+    """Phase 4: Remediation guidance per finding (fixed versions + AI controls)."""
+
+    __tablename__ = "remediation_guidance"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    finding_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("findings.id", ondelete="CASCADE"), nullable=False
+    )
+    recommended_version: Mapped[str | None] = mapped_column(Text)
+    compensating_controls: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    generated_by: Mapped[str] = mapped_column(Text, nullable=False)
+    model_id: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint("generated_by IN ('llm', 'rule')", name="generated_by_valid"),
+        sa.UniqueConstraint("finding_id", name="uq_remediation_guidance_finding"),
+        Index("ix_remediation_guidance_finding_id", "finding_id"),
+    )
+
+    finding: Mapped[Finding] = relationship()
+
+
+class EnvFeedback(Base):
+    """Phase 4: Analyst-verified environment labels for SetFit training."""
+
+    __tablename__ = "env_feedback"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    asset_fqdn: Mapped[str] = mapped_column(Text, nullable=False)
+    environment: Mapped[str] = mapped_column(Text, nullable=False)
+    verified_by: Mapped[str] = mapped_column(Text, nullable=False)
+    verified_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    features: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "environment IN ('Prod', 'UAT', 'QA', 'Dev', 'Test', 'Sandbox')",
+            name="environment_valid",
+        ),
+        Index("ix_env_feedback_asset_fqdn", "asset_fqdn"),
+        Index("ix_env_feedback_verified_at", "verified_at"),
+    )
+
+
+class EnvironmentClassification(Base):
+    """Append-only automated environment result for one asset in one scan run."""
+
+    __tablename__ = "environment_classifications"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    asset_fqdn: Mapped[str] = mapped_column(Text, nullable=False)
+    environment: Mapped[str] = mapped_column(Text, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    classifier_tier: Mapped[str] = mapped_column(Text, nullable=False)
+    details: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        _confidence("confidence"),
+        CheckConstraint(
+            "environment IN ('Prod', 'UAT', 'QA', 'Dev', 'Test', 'Sandbox', "
+            "'Unclassified (Low Confidence)')",
+            name="environment_valid",
+        ),
+        sa.UniqueConstraint("run_id", "asset_fqdn", name="uq_env_classification_run_asset"),
+        Index("ix_environment_classifications_run_id", "run_id"),
+    )
+
+
 class AuditLog(Base):
     """Append-only RBI audit ledger. UPDATE/DELETE/TRUNCATE are blocked in the database.
 
@@ -313,5 +474,9 @@ APPEND_ONLY_TABLES: tuple[str, ...] = (
     TechDetection.__tablename__,
     CveFinding.__tablename__,
     SnapshotDiff.__tablename__,
+    Finding.__tablename__,
+    RemediationGuidance.__tablename__,
+    EnvFeedback.__tablename__,
+    EnvironmentClassification.__tablename__,
 )
 """Tables whose rows may never be deleted. ``audit_logs`` additionally rejects UPDATE."""

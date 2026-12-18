@@ -3,7 +3,7 @@
 # # # praman-scanner: the Temporal worker for Phase 3 discovery plus every CLI its
 # # # activities call. Build from the repository root:
 # # #
-# # #   docker build -f infra/scanner/Dockerfile -t praman/scanner:0.3.0 .
+# # #   docker build -f infra/scanner/Dockerfile -t praman/scanner:0.4.0 .
 # # #
 # # # Tool versions are pinned (PRD locked stack). bump them here only.
 # # #   BBOT 3.1.0, semgrep 1.189.0, mitmproxy2swagger 0.15.0  (uv tools, isolated venvs)
@@ -17,6 +17,9 @@ ARG NODE_VERSION=22
 ARG PHP_VERSION=8.4
 ARG UV_VERSION=0.13.15
 ARG SYFT_VERSION=v1.57.2
+ARG TRIVY_VERSION=0.76.2
+ARG GUARDDOG_VERSION=3.2.0
+ARG TARGETARCH
 
 # # # ---------------------------------------------------------------- Go tools
 # # FROM golang:${GO_VERSION}-bookworm AS go-tools
@@ -64,7 +67,8 @@ ARG SYFT_VERSION=v1.57.2
 FROM golang:${GO_VERSION}-bookworm AS go-tools
 
 ARG WAPPALYZERGO_VERSION=v0.3.14
-ARG CLOUDLIST_VERSION=v1.5.1
+ARG CLOUDLIST_VERSION=1.5.1
+ARG TARGETARCH
 
 WORKDIR /src/wappalyzer-cli
 
@@ -87,9 +91,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSLo /tmp/cloudlist.zip \
-    https://github.com/projectdiscovery/cloudlist/releases/download/v1.5.1/cloudlist_1.5.1_linux_amd64.zip \
-    && echo '5bd58f5c3df8f730ea57219627e4970378dde2ca067185278812a4c75b958578  /tmp/cloudlist.zip' | sha256sum -c - \
+RUN case "${TARGETARCH}" in \
+      amd64) cloudlist_arch="amd64"; cloudlist_sha="5bd58f5c3df8f730ea57219627e4970378dde2ca067185278812a4c75b958578" ;; \
+      arm64) cloudlist_arch="arm64"; cloudlist_sha="52b0b776023dae4079d1ae2633a724f2949f35f39137800a00c5bc9d45430870" ;; \
+      *) echo "unsupported scanner architecture: ${TARGETARCH}"; exit 1 ;; \
+    esac \
+    && curl -fsSLo /tmp/cloudlist.zip \
+      "https://github.com/projectdiscovery/cloudlist/releases/download/v${CLOUDLIST_VERSION}/cloudlist_${CLOUDLIST_VERSION}_linux_${cloudlist_arch}.zip" \
+    && echo "${cloudlist_sha}  /tmp/cloudlist.zip" | sha256sum -c - \
     && unzip -j /tmp/cloudlist.zip cloudlist -d /out \
     && chmod 0755 /out/cloudlist \
     && rm /tmp/cloudlist.zip
@@ -155,9 +164,14 @@ FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 # ----------------------------------------------------------------
 FROM php:${PHP_VERSION}-cli-bookworm AS scanner
 
+ARG TRIVY_VERSION
+ARG GUARDDOG_VERSION
+ARG TARGETARCH
+
 # Runtime libraries only.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    curl \
     git \
     openjdk-17-jre-headless \
     tini \
@@ -165,6 +179,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libicu72 \
     libzip4 \
     && rm -rf /var/lib/apt/lists/*
+
+RUN case "${TARGETARCH}" in \
+      amd64) trivy_arch="Linux-64bit"; trivy_sha="bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf" ;; \
+      arm64) trivy_arch="Linux-ARM64"; trivy_sha="ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3" ;; \
+      *) echo "unsupported scanner architecture: ${TARGETARCH}"; exit 1 ;; \
+    esac \
+    && curl -fsSLo /tmp/trivy.tar.gz \
+      "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_${trivy_arch}.tar.gz" \
+    && echo "${trivy_sha}  /tmp/trivy.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/trivy.tar.gz -C /usr/local/bin trivy \
+    && rm /tmp/trivy.tar.gz
 
 # Reuse PHP extensions compiled in php-tools.
 COPY --from=php-tools /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
@@ -231,6 +256,8 @@ RUN uv tool install --python 3.12 semgrep==1.189.0
 
 RUN uv tool install --python 3.12 mitmproxy2swagger==0.15.0
 
+RUN uv tool install --python 3.12 guarddog==${GUARDDOG_VERSION}
+
 
 # ----------------------------------------------------------------
 # PRAMAN backend worker
@@ -241,11 +268,11 @@ WORKDIR /opt/praman/backend
 
 COPY backend/pyproject.toml backend/uv.lock ./
 
-RUN uv sync --frozen --no-dev --no-install-project --python 3.12
+RUN uv sync --frozen --no-dev --extra ml --no-install-project --python 3.12
 
 COPY backend/ ./
 
-RUN uv sync --frozen --no-dev --python 3.12
+RUN uv sync --frozen --no-dev --extra ml --python 3.12
 
 
 # ----------------------------------------------------------------
@@ -280,6 +307,8 @@ RUN for tool in \
     wappalyzer-cli \
     cloudlist \
     syft \
+    trivy \
+    guarddog \
     openapi-diff \
     wsdl-reader-cli; do \
     command -v "$tool" >/dev/null || { echo "missing $tool"; exit 1; }; \

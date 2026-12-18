@@ -1,0 +1,7 @@
+version: 1
+policies:
+  - name: copyleft-review
+    violation_state: WARN
+    description: Simulation starter policy; have Legal/OSPO set bank-approved license policy before Mode B.
+    licenses:
+      - AGPL-3.0-only

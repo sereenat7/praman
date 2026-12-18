@@ -21,6 +21,7 @@ from typing import TypeVar
 
 import httpx
 from pydantic import BaseModel, TypeAdapter
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
@@ -47,6 +48,7 @@ class DiscoveryDeps:
     """Fetches lab pages; every URL is gated by PolicyGate.enforce_http_fetch first."""
     feeds_http: httpx.AsyncClient
     tools: ToolBox
+    sessions: async_sessionmaker[AsyncSession] | None = None
     now: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
 
     @property

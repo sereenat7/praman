@@ -32,11 +32,26 @@ Enterprise banking security platforms must balance **high-density technical tele
 ### Severity & Status Scale
 | Semantic Token | Hex (Dark) | Hex (Light) | Meaning |
 | :--- | :--- | :--- | :--- |
-| `--sev-critical` | `#F43F5E` | `#E11D48` | Critical Risk (`90–100`), CISA KEV active, Shadow Prod API |
-| `--sev-high` | `#FB923C` | `#EA580C` | High Risk (`70–89`), exploitable high-EPSS CVE |
-| `--sev-medium` | `#FACC15` | `#CA8A04` | Medium Risk (`40–69`), unverified/moderate exposure |
-| `--sev-low` | `#38BDF8` | `#0284C7` | Low Risk (`1–39`), informational finding |
-| `--status-safe` | `#10B981` | `#059669` | Healthy, VEX `Not Affected`, `PASSIVE_ONLY=true` Policy Lock |
+| `--sev-critical` | `#F43F5E` | `#E11D48` | SSVC **Act**, CISA KEV active, Shadow Prod API, malicious package |
+| `--sev-high` | `#FB923C` | `#EA580C` | SSVC **Attend**, exploitable high-EPSS CVE |
+| `--sev-medium` | `#FACC15` | `#CA8A04` | SSVC **Track\***, unverified/moderate exposure |
+| `--sev-low` | `#38BDF8` | `#0284C7` | SSVC **Track**, informational finding |
+| `--status-safe` | `#10B981` | `#059669` | Healthy, VEX `Not Affected` (Suppressed) / `Fixed` (Resolved), `PASSIVE_ONLY=true` Policy Lock |
+| `--status-lead` | `#94A3B8` | `#64748B` | `LEAD_UNCORROBORATED` (dashed outline, never a severity colour) |
+
+Severity colour follows the **SSVC tier**, not the Expected Risk number ([`Risk Scoring.md`](Risk%20Scoring.md) §3.3). Expected Risk is shown beside the tier as the rounded integer plus the raw value.
+
+### Badges (always colour + icon + text label)
+| Badge | Content | Token |
+|---|---|---|
+| SSVC tier | `Act` / `Attend` / `Track*` / `Track`, or `Suppressed` / `Resolved` | `--sev-*` / `--status-safe` |
+| Expected Risk | `25` with `raw 25.000000` in muted monospace; a `0` always carries its reason (`no Prod reach`, `Suppressed`, `Resolved`) | `--text-primary` / `--text-muted` |
+| AI-discounted | `AI ×0.20` chip next to Expected Risk when `ai_discounted`; tooltip shows the undiscounted value | `--accent-ai` |
+| Malicious package | `Malicious · OSSF MAL-…` or `Heuristic · GuardDog` | `--sev-critical` / `--sev-high` |
+| License | SPDX id plus policy result (`Denied`, `Review`, `Allowed`) | `--sev-high` / `--sev-medium` / `--text-secondary` |
+| Backport suspected | `Backport? · VEX draft` | `--accent-telemetry` |
+| Lead | `Uncorroborated lead` with source and timestamp | `--status-lead` |
+| AI-generated guidance | `AI draft` on compensating controls | `--accent-ai` |
 
 ---
 
@@ -56,8 +71,12 @@ Enterprise banking security platforms must balance **high-density technical tele
    - `Executive Overview`
    - `Attack Surface Graph` (Sigma.js WebGL)
    - **6 Core Inventories (T6.1):** `Assets`, `APIs`, `Infrastructure`, `Vulnerabilities`, `Third Parties`, `Shadow Assets`
+   - `Threat & Leak Leads` (T7): table of leads with source, observed/collected timestamps, confidence and status. Every row shows the `Uncorroborated lead` badge until an analyst corroborates or dismisses it; secrets appear only as redacted previews.
+   - `Vendor Advisories` (T4.4): advisories grouped by vendor, sorted by vendor criticality tier, then advisory severity, with affected technologies, linked CVEs and the remediation-status history.
    - `Snapshot Diffs` (T5.2)
+   - `Evaluation Benchmark` (T8): side-by-side Baseline vs. Platform metric cards (Precision, Recall, F1, FP reduction %, Duplicate Rate, Evidence Coverage %, Brier/ECE with a reliability chart, Time-to-Detect median/p90), with dataset version, seed and rules version in the header.
    - `Audit & Policy Logs` (RBI Compliance)
+4. **Finding detail in the drawer** additionally shows: SSVC decision-point values and their sources, Expected Risk factors (`P_threat`, `P_reach`, `CVSS-BE`, `B_blast`) with the raw and rounded result, primary vs. duplicate evidence, and remediation guidance (recommended fixed version, and compensating controls with the `AI draft` badge).
 3. **Slide-Over Evidence & Confidence Drawer (`440px` right panel):**
    - Opens on any table row or graph node click without losing page context.
    - Displays: **Confidence Meter (`0.00–1.00`)**, **Source Layer Badge** (`BBOT Passive` / `Syft SBOM` / `eBPF` / `AI Inference` in `--accent-ai`), **Raw Artifact Evidence** (syntax-highlighted HTTP header, DNS record, SBOM path, or banner), and **AI Justification** (for CVE applicability or environment classification).

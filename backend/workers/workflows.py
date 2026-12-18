@@ -41,12 +41,14 @@ QUICK = timedelta(minutes=2)
 ANALYSIS = timedelta(minutes=45)
 PASSIVE = timedelta(hours=3)
 HEARTBEAT = timedelta(minutes=2)
+VULNERABILITY = timedelta(hours=2)
 
 ANALYSIS_STEPS = (
     "discovery.collect_captures",
     "discovery.map_assets",
     "discovery.fingerprint_tech",
     "discovery.inventory_apis",
+    "vulnerability.scan",
 )
 
 
@@ -93,12 +95,13 @@ class DiscoveryWorkflow:
 
         for name in ANALYSIS_STEPS:
             try:
+                timeout = VULNERABILITY if name == "vulnerability.scan" else ANALYSIS
                 steps.append(
                     await workflow.execute_activity(
                         name,
                         run,
                         result_type=StepResult,
-                        start_to_close_timeout=ANALYSIS,
+                        start_to_close_timeout=timeout,
                         heartbeat_timeout=HEARTBEAT,
                         retry_policy=RETRY,
                     )

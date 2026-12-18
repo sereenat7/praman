@@ -38,9 +38,10 @@ async def request(
     adapter: str,
     headers: Mapping[str, str] | None = None,
     params: Mapping[str, str | int] | None = None,
+    json: Any = None,
 ) -> httpx.Response:
     try:
-        response = await client.request(method, url, headers=headers, params=params)
+        response = await client.request(method, url, headers=headers, params=params, json=json)
     except httpx.TimeoutException as exc:
         raise AdapterError(
             AdapterErrorCode.UNAVAILABLE, f"timeout calling {url}", adapter=adapter

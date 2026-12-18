@@ -4,29 +4,46 @@
 
 ### Tier A: Runnable Locally Without Full Infrastructure
 Executed on any developer machine via `pytest tests/unit`, `ruff`, `mypy`, `pnpm test`, `pnpm tsc --noEmit`, and `pnpm build`:
-- **`TARGET_POLICY` Gate Tests:** Confirm active BBOT modules (`spider`, `paramminer`) and `nuclei` raise `PolicyViolationError` when target is `au.bank.in` (`PASSIVE_ONLY=true`), and succeed only for `labbank.local`.
-- **Adapter Contract Tests:** Verify Mode A (`sim/`) and Mode B (mocked HTTP) adapters return identical Pydantic DTO schemas.
-- **Parser & Diff Unit Tests:** Validate BBOT JSON event parsing, `wappalyzergo`/`retire.js` normalization, CycloneDX SBOM parsing, `mitmproxy2swagger` + `openapi-diff` shadow-API detection, and PostgreSQL structural diff logic.
-- **ML & Risk Scorer Tests:** Verify Snorkel LF voting, sparse DNS-only -> `Unclassified (Low Confidence)`, deterministic multi-factor risk scoring (`0–100`; required cases in [`Risk Scoring.md`](Risk%20Scoring.md) §11), and LLM JSON output schema validation using mocked `LLM_BASE_URL` responses.
-- **FastAPI RBAC & Schema Tests:** Verify JWT role enforcement (`401` unauthenticated, `403` `auditor` on `POST /scans/trigger`).
-- **Frontend Unit & Type Tests:** Verify TypeScript compilation, Sigma.js graph transformer logic, and inventory table rendering.
+- **`TARGET_POLICY` Gate Tests:** Confirm active BBOT modules (`spider`, `paramminer`) and `nuclei` raise `PolicyViolationError` when target is `au.bank.in` (`PASSIVE_ONLY=true`), and succeed only for `labbank.local`. New tools: TruffleHog without `--no-verification` (or with any verification flag) is rejected; threat-intel, CSAF and RSS clients only reach their configured endpoints; no new tool can target bank hosts.
+- **Adapter Contract Tests:** Verify Mode A (`sim/` fixtures) and Mode B (mocked HTTP/CLI) adapters return identical Pydantic DTO schemas, including the new feeds: BIA, vendor register, threat intel, ransomware claims, code leaks, malicious packages and vendor advisories.
+- **Parser & Diff Unit Tests:** Validate BBOT JSON event parsing, `wappalyzergo`/`retire.js` normalization, CycloneDX SBOM parsing, `mitmproxy2swagger` + `openapi-diff` shadow-API detection, and PostgreSQL structural diff logic. New parsers: STIX 2.1 bundles, RansomLook / Ransomware.live records, TruffleHog JSON, OSV malicious-package records, GuardDog JSON, Trivy JSON (vulnerabilities with distro status, misconfigurations), Dependency-Track license violations, CSAF 2.0 and 2.1 documents, RSS/Atom and status-page payloads.
+- **Guardrail Tests:**
+  - no raw secret survives redaction anywhere (DTOs, logs, rows);
+  - leads are always `LEAD_UNCORROBORATED` on creation and only an analyst action changes them;
+  - leads never reach scoring;
+  - the misconfiguration extractor performs no network I/O (enforced with a socket guard);
+  - public LLM hosts are rejected.
+- **ML, Risk & Dedup Tests:**
+  - Snorkel LF voting; sparse DNS-only → `Unclassified (Low Confidence)`.
+  - SSVC (CISA) and Expected Risk: the required cases in [`Risk Scoring.md`](Risk%20Scoring.md) §11, including all 36 table cells and every worked example.
+  - Exact Decimal/NUMERIC handling.
+  - Deterministic dedup: shuffled input gives an identical result, highest-confidence evidence becomes primary, `duplicate_rate` is correct.
+  - Fixed-version selection.
+  - LLM JSON schema validation (judge, compensating controls, path narrator) using mocked `LLM_BASE_URL` responses, plus the deterministic fallback when it is unreachable.
+- **Evaluation Harness Tests:** metric formulas against hand-computed fixtures, determinism for a fixed seed, split isolation ([`Evaluation.md`](Evaluation.md) §6).
+- **FastAPI RBAC & Schema Tests:** Verify JWT role enforcement (`401` unauthenticated, `403` `auditor` on `POST /scans/trigger`, lead status, VEX acceptance and remediation status). Responses never contain internal IDs.
+- **Frontend Unit & Type Tests:** Verify TypeScript compilation, Sigma.js graph transformer logic, inventory table rendering, SSVC/License/Malicious badges, Expected Risk formatting (integer + raw), and the Leads, Vendor Advisories and Evaluation Benchmark views.
 
 ### Tier B: Requires Full Colleague Environment (Docker Infra + `sim/`)
 Executed via `pytest tests/integration` and `pnpm playwright test` with `infra/docker-compose.yml` + `sim/docker-compose.sim.yml` running:
 - **End-to-End Mode A Workflow:** Temporal executes passive BBOT on `au.bank.in` + Mode A adapters on `labbank.local`, populates Neo4j + PostgreSQL, syncs Dependency-Track v5.1+, and runs Private-VPC LLM triage.
 - **Shadow API & Tech Completeness:** Verify `labbank.local` synthetic WAF logs + specs yield expected `SHADOW_API` rows and `syft`/`coroot`/`cloudlist` populate OS/DB/cloud rows with `High` confidence.
+- **Supply-Chain & Threat Tooling:** real Trivy, GuardDog, TruffleHog and `gocsaf` binaries in the scanner image produce AC-8 to AC-11 results on the seeded fixtures. Dependency-Track license policies evaluate the seeded SBOM. PostgreSQL dedup and `NUMERIC` round-trip are verified live.
 - **Neo4j Attack-Path & WebGL Rendering:** Playwright verifies Sigma.js renders graph nodes/edges, clicking a finding opens its raw evidence + confidence drawer, and audit logs record the session.
 - **Packet-Level Passive Guarantee:** Network capture (`tcpdump` on runner container) during `au.bank.in` run confirms zero active exploit/port-scan packets leave toward `au.bank.in`.
 
 ## 2. Accuracy & Error-Handling Benchmarks
 - **Environment Classifier:** Track precision/recall on held-out labeled banking assets; automatically promote GLiClass -> SetFit once `>=10` verified labels exist per class; abstain (`Unclassified`) below `0.75` confidence.
-- **CVE False-Positive Reduction:** Track percentage of raw SBOM/tech CVEs suppressed with documented VEX/AI applicability reasoning without dropping any KEV-listed exploitable vulnerability.
-- **Graceful Degradation:** URLScan.io rate limits, unreachable `LLM_BASE_URL`, or partial adapter failures must retry via Temporal backoff and surface partial-run warnings in UI without crashing the pipeline.
+- **Baseline vs. Platform:** the evaluation harness reports Precision, Recall, F1, FP reduction %, Duplicate Rate, Evidence Coverage %, Confidence Calibration and Time-to-Detect ([`Evaluation.md`](Evaluation.md)).
+- **CVE False-Positive Reduction:** Track percentage of raw SBOM/tech CVEs suppressed with documented VEX/AI applicability reasoning without dropping any KEV-listed exploitable vulnerability (KEV guard = 0).
+- **Graceful Degradation:** URLScan.io, RansomLook/Ransomware.live or OpenCTI rate limits, unreachable `LLM_BASE_URL`, or partial adapter failures must retry via Temporal backoff and surface partial-run warnings in UI without crashing the pipeline.
 
 ## 3. Pre-Release Verification Checklist
-- [ ] Zero active modules permitted on `au.bank.in` (`policy_gate.py` verified + packet check passed).
-- [ ] All 6 UC4 tasks (18 bullets) verified `Complete` in Mode A end-to-end run.
+- [ ] Zero active modules permitted on `au.bank.in` (policy gate verified + packet check passed), including every new tool's non-passive form.
+- [ ] All T1–T8 capabilities verified `Complete` in a Mode A end-to-end run.
 - [ ] Zero external LLM endpoints configured (`LLM_BASE_URL` points strictly to private VPC).
+- [ ] No raw leaked secret stored anywhere; all leads created as `LEAD_UNCORROBORATED`.
 - [ ] PostgreSQL `audit_logs` table enforces append-only permissions.
+- [ ] Evaluation report generated on the `test` split with KEV guard = 0.
 - [ ] All `ruff`, `mypy`, `pytest tests/unit`, `pytest tests/integration`, `pnpm lint`, `pnpm tsc --noEmit`, `pnpm build`, and `playwright` checks pass.
-- [ ] `CHANGELOG.md` updated with zero pending environment verification items.
+- [ ] `Changelog.md` updated with zero pending environment verification items.

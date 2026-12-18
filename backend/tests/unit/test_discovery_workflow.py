@@ -51,6 +51,13 @@ def make_activities(
 
         return run
 
+    @activity.defn(name="vulnerability.scan")
+    async def vulnerability_scan(ref: RunRef) -> StepResult:
+        calls.append("vulnerability")
+        if fail == "vulnerability":
+            raise ApplicationError("vulnerability broke", non_retryable=True)
+        return StepResult(step="vulnerability", counts={"n": 1})
+
     @activity.defn(name="discovery.finish_run")
     async def finish_run(finish: FinishRequest) -> None:
         calls.append("finish_run")
@@ -68,6 +75,7 @@ def make_activities(
                 "inventory_apis",
             )
         ),
+        vulnerability_scan,
         finish_run,
     ]
     return acts, calls, finished
@@ -109,6 +117,7 @@ async def test_happy_path_runs_every_step_in_order(env: WorkflowEnvironment) -> 
         "map_assets",
         "fingerprint_tech",
         "inventory_apis",
+        "vulnerability",
         "finish_run",
     ]
     assert finished[0].status == "COMPLETED"
