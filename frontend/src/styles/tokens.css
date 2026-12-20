@@ -1,0 +1,46 @@
+/* "Obsidian Banking SOC" design tokens (docs/Design.md section 2).
+   Dark is the default; [data-theme="light"] is the Alabaster executive/print mode.
+   No pure #000 or #FFF text; depth comes from luminance steps, not shadows. */
+:root {
+  color-scheme: dark;
+  --bg-canvas: #0b0f19;
+  --bg-surface: #161b26;
+  --bg-elevated: #232a3b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-primary: #4a9eff;
+  --accent-telemetry: #22d3ee;
+  --accent-ai: #a78bfa;
+
+  --sev-critical: #f43f5e;
+  --sev-high: #fb923c;
+  --sev-medium: #facc15;
+  --sev-low: #38bdf8;
+  --status-safe: #10b981;
+  --status-lead: #94a3b8;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #2563eb;
+  --accent-telemetry: #0891b2;
+  --accent-ai: #7c3aed;
+
+  --sev-critical: #e11d48;
+  --sev-high: #ea580c;
+  --sev-medium: #ca8a04;
+  --sev-low: #0284c7;
+  --status-safe: #059669;
+  --status-lead: #64748b;
+}
