@@ -1,0 +1,61 @@
+{
+  "document": {
+    "csaf_version": "2.1",
+    "title": "Simulation-only Example Gateway security update",
+    "publisher": {
+      "category": "vendor",
+      "name": "Example Banking Platform",
+      "namespace": "https://example.invalid"
+    },
+    "tracking": {
+      "id": "SIM-ADV-001",
+      "status": "final",
+      "version": "1",
+      "initial_release_date": "2026-12-17T00:00:00Z",
+      "current_release_date": "2026-12-17T00:00:00Z",
+      "revision_history": [
+        {
+          "number": "1",
+          "date": "2026-12-17T00:00:00Z",
+          "summary": "Initial simulation fixture"
+        }
+      ]
+    },
+    "category": "csaf_security_advisory",
+    "distribution": {
+      "tlp": {
+        "label": "WHITE"
+      }
+    },
+    "lang": "en",
+    "notes": [
+      {
+        "category": "summary",
+        "text": "Synthetic test advisory. No real vulnerability is described."
+      }
+    ]
+  },
+  "product_tree": {
+    "full_product_names": [
+      {
+        "product_id": "sim-example-gateway-1",
+        "name": "Example Gateway 1"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2099-0001",
+      "product_status": {
+        "known_affected": ["sim-example-gateway-1"]
+      },
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade to the synthetic fixed version.",
+          "product_ids": ["sim-example-gateway-1"]
+        }
+      ]
+    }
+  ]
+}

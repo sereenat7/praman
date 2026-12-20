@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from intel.models import CapturedResponse, Evidence, HostObservation
 from vuln import confidence
@@ -72,7 +72,7 @@ def extract(
                     ),
                     details={"header": header, "capture_source": capture.source},
                 )
-        path = parsed.path.lower()
+        path = unquote(parsed.path).lower()
         exposed = path in {"/.git", "/.git/config", "/.env"} or path.startswith("/.git/")
         if exposed:
             add(
@@ -95,8 +95,11 @@ def extract(
             for record in host.records
             if record.record_type == "TXT" and record.name == host.fqdn
         ]
+        spf_records = []
         for record in txt_records:
             value = record.value.strip().strip('"')
+            if value.lower().startswith("v=spf1"):
+                spf_records.append(record)
             if value.lower().startswith("v=spf1") and "+all" in value.lower():
                 add(
                     host=host.fqdn,
@@ -111,26 +114,61 @@ def extract(
                     ),
                     details={"record_type": "SPF"},
                 )
+        if "cached-dns" in host.sources and not spf_records:
+            add(
+                host=host.fqdn,
+                location=None,
+                identifier="missing-spf",
+                title="No SPF TXT record was observed in cached DNS evidence",
+                evidence=Evidence(
+                    source="cached-dns",
+                    kind="dns_txt_absence",
+                    value=f"No SPF TXT record observed for {host.fqdn}",
+                    reference=host.fqdn,
+                ),
+                details={"record_type": "SPF", "evidence_scope": "cached_only"},
+            )
         dmarc_name = f"_dmarc.{host.fqdn}"
+        dmarc_records = []
         for record in host.records:
             value = record.value.strip().strip('"')
+            directives = {
+                item.strip().split("=", 1)[0].strip().lower(): item.strip().split("=", 1)[1].strip()
+                for item in value.split(";")
+                if "=" in item
+            }
             if (
                 record.record_type == "TXT"
                 and record.name == dmarc_name
                 and value.lower().startswith("v=dmarc1")
-                and "p=none" in value.lower()
             ):
-                add(
-                    host=host.fqdn,
-                    location=None,
-                    identifier="dmarc-monitor-only",
-                    title="DMARC policy is monitor-only (p=none)",
-                    evidence=Evidence(
-                        source="cached-dns",
-                        kind="dns_txt",
-                        value=value,
-                        reference=record.name,
-                    ),
-                    details={"record_type": "DMARC"},
-                )
+                dmarc_records.append(record)
+                if directives.get("p") == "none":
+                    add(
+                        host=host.fqdn,
+                        location=None,
+                        identifier="dmarc-monitor-only",
+                        title="DMARC policy is monitor-only (p=none)",
+                        evidence=Evidence(
+                            source="cached-dns",
+                            kind="dns_txt",
+                            value=value,
+                            reference=record.name,
+                        ),
+                        details={"record_type": "DMARC"},
+                    )
+        if "cached-dns" in host.sources and not dmarc_records:
+            add(
+                host=host.fqdn,
+                location=None,
+                identifier="missing-dmarc",
+                title="No DMARC TXT record was observed in cached DNS evidence",
+                evidence=Evidence(
+                    source="cached-dns",
+                    kind="dns_txt_absence",
+                    value=f"No DMARC TXT record observed for {dmarc_name}",
+                    reference=dmarc_name,
+                ),
+                details={"record_type": "DMARC", "evidence_scope": "cached_only"},
+            )
     return observations

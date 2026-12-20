@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 
-from adapters.base import AssetRecord, SbomDocument, TrafficEvent
+from adapters.base import AdapterError, AssetRecord, SbomDocument, TrafficEvent
 from adapters.registry import adapter_runtime
 from app.config import Settings
 from db.models import ApiSnapshot
@@ -153,6 +153,7 @@ class VulnerabilityActivities:
                 f"duplicate_rate={duplicate_rate}",
                 f"guarddog_scans={guarddog_count}",
                 f"guarddog_skipped={guarddog_skipped['count']}",
+                f"guarddog_failed={len(guarddog_skipped['failed'])}",
                 f"kev_versions={catalog.versions}",
             ]
             if policy_hash:
@@ -260,11 +261,12 @@ class VulnerabilityActivities:
     async def _guarddog(self, components: list[AssetComponent]) -> tuple[int, dict[str, Any]]:
         settings = self.deps.settings
         if not settings.guarddog_enabled:
-            return 0, {"count": 0, "observations": []}
+            return 0, {"count": 0, "failed": [], "observations": []}
         targets = _guarddog_targets(components)[: settings.guarddog_max_packages]
         observations: list[Observation] = []
         scanned = 0
         skipped = 0
+        failed: list[str] = []
         hosts_by_package: dict[tuple[str, str | None, str | None], list[str]] = defaultdict(list)
         for item in components:
             key = (
@@ -280,23 +282,29 @@ class VulnerabilityActivities:
             if argv is None:
                 skipped += 1
                 continue
-            result = await self.deps.tools.run_json(argv)
-            findings, errors = guarddog.parse_scan(
-                _json_mapping(result, "guarddog"),
-                component=item.component,
-                hosts=hosts_by_package[
-                    (
-                        item.component.purl or item.component.name,
-                        item.component.version,
-                        item.component.ecosystem,
-                    )
-                ],
-            )
+            # GuardDog is optional and scans the public registry: a package that is not
+            # published there (internal or private) must not discard every other finding.
+            try:
+                result = await self.deps.tools.run_json(argv)
+                findings, errors = guarddog.parse_scan(
+                    _json_mapping(result, "guarddog"),
+                    component=item.component,
+                    hosts=hosts_by_package[
+                        (
+                            item.component.purl or item.component.name,
+                            item.component.version,
+                            item.component.ecosystem,
+                        )
+                    ],
+                )
+            except (AdapterError, ValueError) as exc:
+                failed.append(f"{item.component.label}: {str(exc)[:160]}")
+                continue
             observations.extend(findings)
             scanned += 1
             if errors:
-                raise ValueError(f"GuardDog returned scan errors: {'; '.join(errors[:5])}")
-        return scanned, {"count": skipped, "observations": observations}
+                failed.append(f"{item.component.label}: {'; '.join(errors[:3])[:160]}")
+        return scanned, {"count": skipped, "failed": failed, "observations": observations}
 
     async def _dependency_track(
         self, sboms: list[SbomDocument], cmdb: list[AssetRecord]

@@ -21,6 +21,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Index,
+    Integer,
     MetaData,
     Text,
     func,
@@ -439,6 +440,178 @@ class EnvironmentClassification(Base):
     )
 
 
+class ThreatLeadRow(Base):
+    """Uncorroborated threat-intelligence observations; raw secrets are never stored."""
+
+    __tablename__ = "threat_leads"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    dedup_key: Mapped[str] = mapped_column(Text, nullable=False)
+    lead_type: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    source_ref: Mapped[str] = mapped_column(Text, nullable=False)
+    matched_term: Mapped[str] = mapped_column(Text, nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    duplicate_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    evidence_excerpt: Mapped[str] = mapped_column(Text, nullable=False)
+    secret_fingerprint: Mapped[str | None] = mapped_column(Text)
+    duplicate_sources: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        _confidence("confidence"),
+        CheckConstraint(
+            "status IN ('LEAD_UNCORROBORATED','CORROBORATED','DISMISSED')",
+            name="status_valid",
+        ),
+        CheckConstraint("duplicate_count >= 1", name="duplicate_count_positive"),
+        sa.UniqueConstraint("run_id", "dedup_key", name="uq_threat_leads_run_dedup"),
+        Index("ix_threat_leads_run_id", "run_id"),
+        Index("ix_threat_leads_status", "status"),
+    )
+
+
+class ThreatLeadStatusEvent(Base):
+    """Append-only analyst decision history for one threat lead."""
+
+    __tablename__ = "threat_lead_status_events"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    lead_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("threat_leads.id", ondelete="RESTRICT"), nullable=False
+    )
+    previous_status: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    actor: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('LEAD_UNCORROBORATED','CORROBORATED','DISMISSED')",
+            name="status_valid",
+        ),
+        Index("ix_threat_lead_status_events_lead_id", "lead_id"),
+    )
+
+
+class VendorSnapshot(Base):
+    """Vendor criticality and aliases declared in the tenant-controlled catalog."""
+
+    __tablename__ = "vendor_snapshots"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    criticality: Mapped[str] = mapped_column(Text, nullable=False)
+    aliases: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "criticality IN ('critical','high','medium','low')", name="criticality_valid"
+        ),
+        sa.UniqueConstraint("run_id", "name", name="uq_vendor_snapshots_run_name"),
+        Index("ix_vendor_snapshots_run_id", "run_id"),
+    )
+
+
+class VendorAdvisoryRow(Base):
+    """Verified or explicitly unverified vendor advisory evidence."""
+
+    __tablename__ = "vendor_advisories"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("scan_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    dedup_key: Mapped[str] = mapped_column(Text, nullable=False)
+    advisory_id: Mapped[str] = mapped_column(Text, nullable=False)
+    vendor: Mapped[str] = mapped_column(Text, nullable=False)
+    vendor_criticality: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    source_ref: Mapped[str] = mapped_column(Text, nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    cve_ids: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    affected_products: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    fixed_versions: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    signature_valid: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    hash_valid: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "vendor_criticality IN ('critical','high','medium','low')",
+            name="vendor_criticality_valid",
+        ),
+        CheckConstraint(
+            "status IN ('OPEN','IN_REVIEW','REMEDIATION_IN_PROGRESS','RESOLVED',"
+            "'ACCEPTED_RISK','DISMISSED')",
+            name="status_valid",
+        ),
+        sa.UniqueConstraint("run_id", "dedup_key", name="uq_vendor_advisories_run_dedup"),
+        Index("ix_vendor_advisories_run_id", "run_id"),
+        Index("ix_vendor_advisories_vendor", "vendor"),
+    )
+
+
+class VendorAdvisoryStatusEvent(Base):
+    """Append-only remediation state history for one vendor advisory."""
+
+    __tablename__ = "vendor_advisory_status_events"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    advisory_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("vendor_advisories.id", ondelete="RESTRICT"), nullable=False
+    )
+    previous_status: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    actor: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('OPEN','IN_REVIEW','REMEDIATION_IN_PROGRESS','RESOLVED',"
+            "'ACCEPTED_RISK','DISMISSED')",
+            name="status_valid",
+        ),
+        Index("ix_vendor_advisory_status_events_advisory_id", "advisory_id"),
+    )
+
+
 class AuditLog(Base):
     """Append-only RBI audit ledger. UPDATE/DELETE/TRUNCATE are blocked in the database.
 
@@ -478,5 +651,10 @@ APPEND_ONLY_TABLES: tuple[str, ...] = (
     RemediationGuidance.__tablename__,
     EnvFeedback.__tablename__,
     EnvironmentClassification.__tablename__,
+    ThreatLeadRow.__tablename__,
+    ThreatLeadStatusEvent.__tablename__,
+    VendorSnapshot.__tablename__,
+    VendorAdvisoryRow.__tablename__,
+    VendorAdvisoryStatusEvent.__tablename__,
 )
 """Tables whose rows may never be deleted. ``audit_logs`` additionally rejects UPDATE."""

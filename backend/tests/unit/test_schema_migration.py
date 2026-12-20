@@ -62,6 +62,26 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
         "id", "run_id", "asset_fqdn", "environment", "confidence", "classifier_tier",
         "details", "created_at",
     },
+    "threat_leads": {
+        "id", "run_id", "dedup_key", "lead_type", "source", "source_ref", "matched_term",
+        "observed_at", "collected_at", "confidence", "status", "duplicate_count",
+        "evidence_excerpt", "secret_fingerprint", "duplicate_sources", "created_at",
+    },
+    "threat_lead_status_events": {
+        "id", "lead_id", "previous_status", "status", "actor", "note", "created_at",
+    },
+    "vendor_snapshots": {
+        "id", "run_id", "name", "criticality", "aliases", "created_at",
+    },
+    "vendor_advisories": {
+        "id", "run_id", "dedup_key", "advisory_id", "vendor", "vendor_criticality", "title",
+        "summary", "source", "source_ref", "published_at", "collected_at", "cve_ids",
+        "affected_products", "fixed_versions", "signature_valid", "hash_valid", "status",
+        "created_at",
+    },
+    "vendor_advisory_status_events": {
+        "id", "advisory_id", "previous_status", "status", "actor", "note", "created_at",
+    },
 }  # fmt: skip
 
 

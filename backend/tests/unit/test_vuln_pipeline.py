@@ -131,3 +131,12 @@ def test_dependency_track_license_and_dedup_preserve_evidence_and_rate() -> None
     assert cve.duplicate_count == 1
     assert len(cve.evidence) == 2
     assert result.duplicate_rate() == Decimal("0.3333")
+
+
+def test_trivy_config_argv_has_no_scanners_flag() -> None:
+    # `trivy config` is misconfiguration-only; Trivy 0.76 rejects --scanners there
+    # ("unknown flag"), which failed the live vulnerability scan.
+    argv = trivy.config_argv("target-dir")
+    assert "--scanners" not in argv
+    assert argv[1] == "config"
+    assert argv[-1] == "target-dir"

@@ -103,6 +103,7 @@ def test_queries_cover_every_relationship_type() -> None:
         "EXPOSES_API",
         "RUNS_TECH",
         "HAS_CVE",
+        "AFFECTS",
         "DEPENDS_ON",
         "HOSTS_OR_PROVIDES",
         "OWNS",
@@ -250,3 +251,56 @@ async def test_remaining_writers_issue_one_transaction_each(
     assert len(driver.writes) == 5
     assert driver.log[1][1]["cve_id"] == "CVE-2024-7347"
     assert driver.log[-1][1]["fqdn"] == "a.au.bank.in"
+
+
+async def test_vendor_advisory_graph_tracks_criticality_and_status(
+    repo: Neo4jRepository, driver: RecordingDriver
+) -> None:
+    await repo.upsert_third_party_vendor(
+        run_id="run",
+        vendor="Example Banking Platform",
+        criticality="critical",
+    )
+    await repo.upsert_vendor_advisory(
+        run_id="run",
+        vendor="Example Banking Platform",
+        criticality="critical",
+        key="Example Banking Platform:ADV-1:abc",
+        advisory_id="ADV-1",
+        title="Synthetic advisory",
+        source="csaf",
+        source_ref="https://vendor.example.test/advisory.json",
+        cve_ids=("CVE-2099-0001",),
+        signature_valid=True,
+        hash_valid=True,
+        status="OPEN",
+    )
+    await repo.set_vendor_advisory_status(
+        run_id="run",
+        key="Example Banking Platform:ADV-1:abc",
+        status="RESOLVED",
+    )
+
+    assert "business_criticality" in driver.log[0][0]
+    assert "HAS_ADVISORY" in driver.log[1][0]
+    assert driver.log[1][1]["cve_ids"] == ["CVE-2099-0001"]
+    assert driver.log[2][1]["status"] == "RESOLVED"
+
+
+async def test_vendor_advisory_links_only_existing_technology(
+    repo: Neo4jRepository, driver: RecordingDriver
+) -> None:
+    await repo.link_vendor_advisory_tech(
+        run_id="run",
+        advisory_key="Example Vendor:ADV-1:fingerprint",
+        tech_key=technology_key("Example Gateway", "2.4"),
+    )
+
+    query, params = driver.log[-1]
+    assert "MATCH (t:Technology {key: $tech_key})" in query
+    assert "MERGE (a)-[r:AFFECTS]->(t)" in query
+    assert params == {
+        "run_id": "run",
+        "advisory_key": "Example Vendor:ADV-1:fingerprint",
+        "tech_key": "example gateway@2.4",
+    }

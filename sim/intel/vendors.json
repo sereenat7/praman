@@ -1,0 +1,12 @@
+{
+  "vendors": [
+    {
+      "name": "Example Banking Platform",
+      "aliases": ["Example Gateway"],
+      "criticality": "critical",
+      "csaf_source": "sim_csaf://sim/intel/csaf/example-bank-advisory.json",
+      "rss_source": "sim_rss://sim/intel/rss/example-bank.xml",
+      "status_source": "sim_status://sim/intel/status/example-status.json"
+    }
+  ]
+}

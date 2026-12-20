@@ -49,6 +49,7 @@ ANALYSIS_STEPS = (
     "discovery.fingerprint_tech",
     "discovery.inventory_apis",
     "vulnerability.scan",
+    "intelligence.collect",
 )
 
 
@@ -95,7 +96,11 @@ class DiscoveryWorkflow:
 
         for name in ANALYSIS_STEPS:
             try:
-                timeout = VULNERABILITY if name == "vulnerability.scan" else ANALYSIS
+                timeout = (
+                    VULNERABILITY
+                    if name in {"vulnerability.scan", "intelligence.collect"}
+                    else ANALYSIS
+                )
                 steps.append(
                     await workflow.execute_activity(
                         name,

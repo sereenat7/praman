@@ -1,0 +1,16 @@
+{
+  "incidents": [
+    {
+      "id": "sim-status-incident-001",
+      "name": "Synthetic gateway maintenance",
+      "status": "investigating",
+      "created_at": "2026-12-17T10:00:00Z",
+      "shortlink": "https://status.vendor.example.test/incidents/sim-status-incident-001",
+      "incident_updates": [
+        {
+          "body": "Synthetic maintenance event for the Phase 5 status-page collector."
+        }
+      ]
+    }
+  ]
+}

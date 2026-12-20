@@ -57,11 +57,11 @@ Every feed is selected by one `*_SOURCE` URI; schemes with a `sim_` prefix are M
 | `CODE_ROUTE_SOURCES` / `SBOM_GENERATION_TARGETS` | `sim/services` / empty | bank source trees / `<image or dir:path>@<application>` |
 | `BIA_SOURCE` | seeded BIA fixture under `sim/` (Mission Prevalence, Well-Being, CR/IR/AR per asset) | bank BIA register (e.g. ServiceNow table) |
 | `VENDOR_REGISTER_SOURCE` | seeded vendor register under `sim/` (criticality tier, CSAF/RSS/status endpoints) | bank third-party risk register |
-| `THREAT_INTEL_SOURCE` | seeded STIX 2.1 bundle under `sim/` | `opencti://<host>` (GraphQL) or `taxii://<server>/<collection>` |
+| `THREAT_INTEL_SOURCE` | seeded STIX 2.1 bundle under `sim/` | `opencti://<host>` (GraphQL) or `taxii://https://<server>/<collection-objects-endpoint>` |
 | `RANSOMWARE_FEED_SOURCE` | seeded claim records under `sim/` | `ransomlook://www.ransomlook.io/api` and/or `ransomware_live://api.ransomware.live` |
 | `CODE_LEAK_SOURCE` | `sim_git://` seeded local repository (real TruffleHog binary) | `trufflehog_github://<org or repo list>` (public sources only) |
 | `MALICIOUS_PACKAGES_SOURCE` | seeded OSV subset under `sim/` | `ossf_git://github.com/ossf/malicious-packages` (mirrored) |
-| `VENDOR_ADVISORY_SOURCE` | seeded CSAF 2.0/2.1 documents + RSS items under `sim/` | `csaf://` provider list from the vendor register (+ RSS/status URLs) |
+| `VENDOR_ADVISORY_SOURCE` | seeded CSAF 2.0/2.1 documents, RSS items and status incidents under `sim/` | `csaf://` provider list from the vendor register (+ RSS/status-page JSON URLs) |
 | `TRIVY_DB_REPOSITORY` / `TRIVY_OFFLINE` | bundled DB in scanner image | bank OCI mirror; offline scanning |
 | `GUARDDOG_ENABLED` | `true` (seeded packages) | optional |
 | `RISK_RULES_PATH` | `infra/risk_rules.yml` (SSVC table, τ, hop limit, non-CVE mapping) | same file, bank-approved version |
@@ -74,7 +74,7 @@ Every feed is selected by one `*_SOURCE` URI; schemes with a `sim_` prefix are M
 | `URLSCAN_API_KEY` / `BBOT_SECRETS_PATH` | optional | optional (higher quotas / more passive sources) |
 | `DISCOVERY_ARTIFACT_DIR` | `/var/lib/praman/runs` | shared volume |
 
-Secrets for new feeds (`OPENCTI_TOKEN`, `TAXII_PASSWORD`, `RANSOMWARE_LIVE_API_KEY`, `GITHUB_TOKEN` for public-repo rate limits, `FINGERPRINT_SALT`) are `SecretStr` env vars only, never in URIs. Phase 3 details: [`Discovery And Intelligence.md`](Discovery%20And%20Intelligence.md).
+Secrets for new feeds (`OPENCTI_API_TOKEN`, `TAXII_API_TOKEN`, `RANSOMWARE_LIVE_API_KEY`, `GITHUB_TOKEN` for public-repo rate limits, `LEAK_FINGERPRINT_SALT`) are `SecretStr` env vars only, never in URIs. Phase 3 details: [`Discovery And Intelligence.md`](Discovery%20And%20Intelligence.md).
 
 ## 3. Database Schemas
 

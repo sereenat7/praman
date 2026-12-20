@@ -9,7 +9,8 @@
 # # #   BBOT 3.1.0, semgrep 1.189.0, mitmproxy2swagger 0.15.0  (uv tools, isolated venvs)
 # # #   retire.js 6.1.2, cdxgen 12.9.3                          (Node 22)
 # # #   wappalyzergo v0.3.14 (wrapped by tools/wappalyzer-cli)  (Go 1.26)
-# # #   cloudlist v1.5.1, syft v1.57.2, openapi-diff 2.1.7       (Go / Go / Java 17)
+# # #   cloudlist v1.5.1, TruffleHog v3.100.2, gocsaf pinned revision (Go)
+# # #   syft v1.57.2, openapi-diff 2.1.7                         (Go / Java 17)
 # # #   php-soap/wsdl-reader 0.35.0 (wrapped by tools/wsdl-cli)  (PHP 8.4)
 
 ARG GO_VERSION=1.26
@@ -19,6 +20,8 @@ ARG UV_VERSION=0.13.15
 ARG SYFT_VERSION=v1.57.2
 ARG TRIVY_VERSION=0.76.2
 ARG GUARDDOG_VERSION=3.2.0
+ARG TRUFFLEHOG_VERSION=v3.100.2
+ARG GOCSAF_CSAF_REV=e3d2a863e1a73fbffba65a9370ac8bd460898bfd
 ARG TARGETARCH
 
 # # # ---------------------------------------------------------------- Go tools
@@ -69,6 +72,9 @@ FROM golang:${GO_VERSION}-bookworm AS go-tools
 ARG WAPPALYZERGO_VERSION=v0.3.14
 ARG CLOUDLIST_VERSION=1.5.1
 ARG TARGETARCH
+# Re-declare the global pins: an ARG set before the first FROM is empty inside a stage.
+ARG TRUFFLEHOG_VERSION
+ARG GOCSAF_CSAF_REV
 
 WORKDIR /src/wappalyzer-cli
 
@@ -102,6 +108,28 @@ RUN case "${TARGETARCH}" in \
     && unzip -j /tmp/cloudlist.zip cloudlist -d /out \
     && chmod 0755 /out/cloudlist \
     && rm /tmp/cloudlist.zip
+
+# TruffleHog's go.mod has replace directives, so `go install pkg@version` is refused:
+# use the checksum-verified release binary instead.
+RUN th_version="${TRUFFLEHOG_VERSION#v}" \
+    && case "${TARGETARCH}" in \
+      amd64) th_sha="95768c11ecada399e88df145e9ea00fee3a83f473a63498892b492b168b06ee6" ;; \
+      arm64) th_sha="50c31206b9a4e8db118b673af3085d5b4d326d73e472219232724bf0a2685a63" ;; \
+      *) echo "unsupported scanner architecture: ${TARGETARCH}"; exit 1 ;; \
+    esac \
+    && curl -fsSLo /tmp/trufflehog.tar.gz \
+      "https://github.com/trufflesecurity/trufflehog/releases/download/${TRUFFLEHOG_VERSION}/trufflehog_${th_version}_linux_${TARGETARCH}.tar.gz" \
+    && echo "${th_sha}  /tmp/trufflehog.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/trufflehog.tar.gz -C /out trufflehog \
+    && chmod 0755 /out/trufflehog \
+    && rm /tmp/trufflehog.tar.gz
+
+# gocsaf/csaf v4 has no tagged release, so `go install pkg@rev` cannot resolve "latest":
+# build the pinned commit from a checkout instead.
+RUN git clone https://github.com/gocsaf/csaf.git /src/csaf \
+    && git -C /src/csaf checkout --detach "${GOCSAF_CSAF_REV}" \
+    && cd /src/csaf \
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/csaf_downloader ./cmd/csaf_downloader
 
 
 # ----------------------------------------------------------------
@@ -220,7 +248,14 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 # ----------------------------------------------------------------
 # Go / Java / PHP tools
 # ----------------------------------------------------------------
-COPY --from=go-tools /out/wappalyzer-cli /out/cloudlist /usr/local/bin/
+COPY --from=go-tools \
+    /out/wappalyzer-cli \
+    /out/cloudlist \
+    /out/trufflehog \
+    /out/csaf_downloader \
+    /usr/local/bin/
+
+COPY sim/intel /opt/praman/sim/intel
 
 COPY --from=syft /syft /usr/local/bin/syft
 
@@ -284,7 +319,10 @@ RUN useradd --system \
     --home-dir /home/praman \
     praman \
     && mkdir -p /var/lib/praman/runs \
-    && chown -R praman:praman /var/lib/praman
+    && chown -R praman:praman /var/lib/praman \
+    && chown -R praman /opt/uv-tools/guarddog/lib/python3.12/site-packages/guarddog/analyzer/metadata/resources
+# ^ GuardDog refreshes its popular-package lists in its install folder (a public list;
+#   no bank data is sent), so the non-root worker user must own that folder.
 
 USER praman
 
@@ -306,6 +344,8 @@ RUN for tool in \
     cdxgen \
     wappalyzer-cli \
     cloudlist \
+    trufflehog \
+    csaf_downloader \
     syft \
     trivy \
     guarddog \

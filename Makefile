@@ -93,6 +93,15 @@ scanner-build: ## Build the discovery and vulnerability worker image with scanne
 worker-up: ## Start the discovery worker (run `make up` first)
 	$(WORKER) up -d --wait praman-worker
 
+LLM_BASE_MODEL ?= qwen2.5:1.5b-instruct
+
+llm-up: ## Start the private local LLM (Ollama, internal network only)
+	$(WORKER) up -d --wait ollama
+
+llm-pull: ## Download the base model and create the praman-judge model (one-time)
+	$(WORKER) exec -T ollama ollama pull $(LLM_BASE_MODEL)
+	$(WORKER) exec -T ollama ollama create praman-judge -f /modelfile/Modelfile
+
 worker-logs: ## Follow the discovery worker logs
 	$(WORKER) logs -f praman-worker
 

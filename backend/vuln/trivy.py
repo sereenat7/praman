@@ -69,8 +69,9 @@ def image_argv(image: str, *, offline: bool, db_repository: str | None = None) -
 
 
 def config_argv(path: str) -> list[str]:
-    # Misconfiguration checks are bundled with Trivy; no DB is needed.
-    return [TRIVY, "config", "--format", "json", "--quiet", "--scanners", "misconfig", path]
+    # `trivy config` is misconfiguration-only and has no --scanners flag; the checks are
+    # bundled with Trivy, so no DB is needed.
+    return [TRIVY, "config", "--format", "json", "--quiet", path]
 
 
 @dataclass

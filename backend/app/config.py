@@ -133,6 +133,27 @@ class Settings(BaseSettings):
     )
     """Comma-separated template paths; Nuclei runs only where TARGET_POLICY allows it (lab)."""
 
+    # Phase 5 threat, leak and vendor advisory sources.
+    threat_intel_source: str = Field(
+        default="sim_stix://sim/intel/stix-bundle.json", alias="THREAT_INTEL_SOURCE"
+    )
+    ransomware_intel_sources: str = Field(
+        default="sim_ransom://sim/intel/ransomware-claims.json",
+        alias="RANSOMWARE_INTEL_SOURCES",
+    )
+    code_leak_sources: str = Field(
+        default="sim_trufflehog://sim/intel/leak-seed", alias="CODE_LEAK_SOURCES"
+    )
+    leak_fingerprint_salt: str = Field(
+        default="praman-mode-a-simulation", alias="LEAK_FINGERPRINT_SALT"
+    )
+    vendor_catalog_path: Path = Field(
+        default=REPO_ROOT / "sim" / "intel" / "vendors.json", alias="VENDOR_CATALOG_PATH"
+    )
+    intel_source_allowlist: str = Field(default="", alias="INTEL_SOURCE_ALLOWLIST")
+    opencti_api_token: SecretStr | None = Field(default=None, alias="OPENCTI_API_TOKEN")
+    taxii_api_token: SecretStr | None = Field(default=None, alias="TAXII_API_TOKEN")
+
     # Private-VPC LLM and the hybrid environment classifier.
     llm_model: str = Field(default="praman-judge", alias="LLM_MODEL")
     llm_api_key: SecretStr | None = Field(default=None, alias="LLM_API_KEY")

@@ -115,6 +115,30 @@ services:
         aliases: [sim-webhook]
     restart: unless-stopped
 
+  # Private-VPC LLM stand-in for Mode A: Ollama serves an OpenAI-compatible API on the
+  # internal praman-core network only (no host port, nothing leaves the machine).
+  # Mode B swaps LLM_BASE_URL for the bank's own vLLM; the code refuses public LLM hosts.
+  # Pull the model once: `make llm-pull`.
+  ollama:
+    profiles: ["worker"]
+    image: ollama/ollama:${OLLAMA_VERSION:-0.40.24}
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "10m"
+    volumes:
+      - ollama-models:/root/.ollama
+      - ../infra/ollama:/modelfile:ro
+    networks:
+      praman-core:
+        aliases: [llm]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
   # Temporal discovery + Phase 4 analysis worker with scanner CLIs.
   # Opt-in because the image is large: `make worker-up` (profile "worker").
   # PASSIVE_ONLY=false lets it fetch labbank.local pages itself; au.bank.in stays
@@ -137,7 +161,16 @@ services:
       BBOT_SECRETS_PATH: "${BBOT_SECRETS_PATH:-}"
       DTRACK_API_KEY: "${DTRACK_API_KEY:-}"
       DTRACK_SYNC_ENABLED: "${DTRACK_SYNC_ENABLED:-true}"
+      GUARDDOG_ENABLED: "${GUARDDOG_ENABLED:-true}"
       LLM_BASE_URL: "${LLM_BASE_URL:-http://vllm:8000/v1}"
+      LLM_MODEL: "${LLM_MODEL:-praman-judge}"
+      THREAT_INTEL_SOURCE: "${THREAT_INTEL_SOURCE:-sim_stix://sim/intel/stix-bundle.json}"
+      RANSOMWARE_INTEL_SOURCES: "${RANSOMWARE_INTEL_SOURCES:-sim_ransom://sim/intel/ransomware-claims.json}"
+      CODE_LEAK_SOURCES: "${CODE_LEAK_SOURCES:-sim_trufflehog://sim/intel/leak-seed}"
+      LEAK_FINGERPRINT_SALT: "${LEAK_FINGERPRINT_SALT:-praman-mode-a-simulation}"
+      VENDOR_CATALOG_PATH: "${VENDOR_CATALOG_PATH:-/opt/praman/sim/intel/vendors.json}"
+      INTEL_SOURCE_ALLOWLIST: "${INTEL_SOURCE_ALLOWLIST:-}"
+      OPENCTI_API_TOKEN: "${OPENCTI_API_TOKEN:-}"
     volumes:
       - ../sim:/opt/praman/sim:ro
       - ../infra:/opt/praman/infra:ro
@@ -165,3 +198,4 @@ networks:
 volumes:
   sim-webhook-data: {}
   praman-runs: {}
+  ollama-models: {}
