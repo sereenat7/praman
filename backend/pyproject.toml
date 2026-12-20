@@ -21,7 +21,7 @@ dependencies = [
     "packageurl-python>=0.16",
     "cvss>=3.6",
     "pyjwt[crypto]>=2.15.1",
-    "uvicorn>=0.58.0",
+    "uvicorn[standard]>=0.30",
 ]
 
 [project.optional-dependencies]

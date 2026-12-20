@@ -89,6 +89,11 @@ async def health(state: State, _: Reader) -> dict[str, Any]:
         "status": "ok" if all(v == "ok" for v in checks.values()) else "degraded",
         "mode": s.platform_mode,
         "passive_only": s.passive_only,
+        "target_scope": ", ".join(
+            d for scope in state.gate.policy.scopes if scope.passive_only for d in scope.domains
+        )
+        or "none",
+        "policy_hash": state.gate.policy_hash,
         "checks": checks,
         "feeds": {k: ("A" if v.startswith("sim_") else "B") for k, v in sources.items()},
         "rules_version": state.rules.version,

@@ -67,10 +67,10 @@ services:
       - neo4j-data:/data
     healthcheck:
       test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null"]
-      interval: 10s
-      timeout: 10s
-      retries: 20
-      start_period: 30s
+      interval: 30s
+      timeout: 60s
+      retries: 10
+      start_period: 60s
     networks: [praman-core]
     restart: unless-stopped
 
@@ -254,6 +254,40 @@ services:
       SECRET_KEY_PATH: /var/run/secrets/secret.key
     volumes:
       - dtrack-secret:/var/run/secrets:ro
+    networks: [praman-core]
+    restart: unless-stopped
+
+
+  # ------------------------------------------------------------------ PRAMAN FastAPI
+  praman-api:
+    build:
+      context: ..
+      dockerfile: infra/api/Dockerfile
+    image: praman/api:0.1.0
+    environment:
+      PLATFORM_MODE: A
+      PASSIVE_ONLY: "true"
+      POSTGRES_DSN: "postgresql+asyncpg://easm:${POSTGRES_PASSWORD:-easm}@postgres:5432/easm"
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:-praman-neo4j}"
+      TEMPORAL_ADDRESS: temporal:7233
+      AUTH_SSO_INTEGRATION: "oidc_mock://http://mock-oidc:8080/labbank"
+      OIDC_ISSUER: "http://localhost:8090/labbank"
+      OIDC_JWKS_URL: "http://mock-oidc:8080/labbank/jwks"
+      OIDC_AUDIENCE: praman
+      DTRACK_API_KEY: "${DTRACK_API_KEY:-}"
+      TARGET_POLICY_PATH: /opt/praman/infra/target_policy.yml
+    volumes:
+      - ./target_policy.yml:/opt/praman/infra/target_policy.yml:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
     networks: [praman-core]
     restart: unless-stopped
 

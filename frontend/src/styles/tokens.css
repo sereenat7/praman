@@ -1,46 +1,33 @@
-/* "Obsidian Banking SOC" design tokens (docs/Design.md section 2).
-   Dark is the default; [data-theme="light"] is the Alabaster executive/print mode.
-   No pure #000 or #FFF text; depth comes from luminance steps, not shadows. */
 :root {
   color-scheme: dark;
-  --bg-canvas: #0b0f19;
-  --bg-surface: #161b26;
-  --bg-elevated: #232a3b;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
 
-  --accent-primary: #4a9eff;
-  --accent-telemetry: #22d3ee;
-  --accent-ai: #a78bfa;
+  /* Core Surfaces - Dark Purple Cybersecurity Theme */
+  --bg-main: #080810;
+  --bg-secondary: #10101D;
+  --bg-card: #151323;
+  --bg-elevated: #1C1830;
 
-  --sev-critical: #f43f5e;
-  --sev-high: #fb923c;
-  --sev-medium: #facc15;
-  --sev-low: #38bdf8;
-  --status-safe: #10b981;
-  --status-lead: #94a3b8;
-}
+  /* Purple / Violet / Magenta Accents */
+  --accent-primary: #9B30FF;
+  --accent-neon: #B44CFF;
+  --accent-magenta: #D946EF;
+  --accent-lavender: #C4A5FF;
 
-[data-theme="light"] {
-  color-scheme: light;
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --border-subtle: rgba(15, 23, 42, 0.1);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  /* Typography */
+  --text-primary: #F8F7FF;
+  --text-secondary: #A9A3BD;
+  --text-muted: #7B7494;
 
-  --accent-primary: #2563eb;
-  --accent-telemetry: #0891b2;
-  --accent-ai: #7c3aed;
+  /* Borders & Ambient Glow */
+  --border-subtle: #302344;
+  --border-active: rgba(180, 76, 255, 0.55);
+  --glow-purple: rgba(177, 65, 255, 0.35);
+  --glow-magenta: rgba(217, 70, 239, 0.25);
 
-  --sev-critical: #e11d48;
-  --sev-high: #ea580c;
-  --sev-medium: #ca8a04;
-  --sev-low: #0284c7;
-  --status-safe: #059669;
-  --status-lead: #64748b;
+  /* Semantic Risk & Compliance Status (strictly preserved for risk meaning) */
+  --sev-critical: #F43F5E;
+  --sev-high: #FB923C;
+  --sev-medium: #FACC15;
+  --sev-low: #C4A5FF;
+  --status-safe: #10B981;
 }

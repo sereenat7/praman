@@ -3,20 +3,20 @@ import type { GraphEdge, GraphNode } from "./types";
 
 /** Resolved hex colours per node role (design tokens, Design.md section 5). */
 export const ROLE_COLORS: Record<string, string> = {
-  asset: "#4A9EFF",
+  asset: "#9B30FF",
   "asset-shadow": "#F43F5E",
-  api: "#22D3EE",
+  api: "#D946EF",
   "api-shadow": "#F43F5E",
-  technology: "#94A3B8",
-  third_party: "#A78BFA",
-  advisory: "#A78BFA",
-  ip: "#64748B",
-  asn: "#64748B",
+  technology: "#A9A3BD",
+  third_party: "#C4A5FF",
+  advisory: "#C4A5FF",
+  ip: "#7B7494",
+  asn: "#7B7494",
   "sev-critical": "#F43F5E",
   "sev-high": "#FB923C",
   "sev-medium": "#FACC15",
   "sev-low": "#38BDF8",
-  other: "#94A3B8",
+  other: "#A9A3BD",
 };
 
 const DIMMED = "rgba(148, 163, 184, 0.15)";

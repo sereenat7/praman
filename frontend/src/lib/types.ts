@@ -1,8 +1,20 @@
 /** Shapes returned by the Praman API (`/api/v1`). Names only: no database ids. */
 
-export type Role = "admin" | "analyst" | "auditor";
+export type RbacRole = "admin" | "analyst" | "auditor";
+export type ScanMode = "A" | "B";
 export type Tier = "Act" | "Attend" | "Track*" | "Track";
 export type Status = "Open" | "Suppressed" | "Resolved" | "Unscored";
+
+export type EnvironmentClass =
+  | "Prod"
+  | "UAT"
+  | "QA"
+  | "Dev"
+  | "Test"
+  | "Sandbox"
+  | "Unclassified (Low Confidence)";
+
+export type InventoryType = "assets" | "apis" | "infra" | "vulns" | "third_parties" | "shadow";
 
 export interface Page<Row = Record<string, unknown>> {
   type: string;
@@ -99,6 +111,14 @@ export interface FindingDetail {
   badges: Badges;
 }
 
+/** One row of an inventory. The columns differ per inventory; ``evidence`` and ``confidence`` are common. */
+export interface InventoryRow {
+  name?: string;
+  confidence: string | null;
+  evidence: EvidenceItem[];
+  [key: string]: unknown;
+}
+
 export interface VulnRow {
   finding_ref: string;
   kind: string;
@@ -193,9 +213,37 @@ export interface GraphResponse {
   } | null;
 }
 
-export interface Whoami {
-  name: string;
-  subject: string;
-  roles: Role[];
-  expires_at: number;
+export interface DiffChange {
+  entity_type: string;
+  change: "ADDED" | "REMOVED" | "MODIFIED";
+  entity: string;
+  changed_fields?: string[];
+  before?: Record<string, unknown>;
+  after?: Record<string, unknown>;
+}
+
+export interface AuditRow {
+  at: string;
+  actor: string;
+  role: string;
+  action: string;
+  resource: string;
+  policy_enforced: boolean;
+  details: Record<string, unknown>;
+}
+
+export interface HealthAdapterStatus {
+  feed: string;
+  mode: ScanMode;
+  ok: boolean;
+  detail: string;
+}
+
+export interface PlatformHealth {
+  status: "healthy" | "degraded";
+  mode: ScanMode;
+  targetScope: string;
+  passiveOnly: boolean;
+  policyHashShort: string;
+  adapters: HealthAdapterStatus[];
 }

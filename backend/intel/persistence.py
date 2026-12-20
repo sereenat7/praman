@@ -22,7 +22,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from adapters.base import AssetRecord
 from adapters.intelligence import VendorSource
 from db.models import ApiProtocol as DbApiProtocol
-from db.models import ApiSnapshot, AssetSnapshot, ScanMode, ScanRun, ScanStatus, TechDetection
+from db.models import (
+    ApiSnapshot,
+    AssetSnapshot,
+    CveFinding,
+    ScanMode,
+    ScanRun,
+    ScanStatus,
+    TechDetection,
+)
 from db.neo4j_repo import Neo4jRepository, technology_key
 from intel.models import ApiInventoryItem, Attribution, Evidence, InfraProfile, TechFinding
 from intel.third_party import VendorAdvisory
@@ -273,6 +281,60 @@ class DiscoveryStore:
                 evidence=evidence_json(f.evidence),
             )
         return len(findings)
+
+    async def save_cves(self, run_id: uuid.UUID, findings: Sequence[TechFinding]) -> int:
+        records = []
+        graph_links = []
+        seen = set()
+
+        for finding in findings:
+            hint = finding.vulnerable_hint or {}
+            identifiers = hint.get("cve", []) if isinstance(hint, Mapping) else []
+
+            for cve_id in identifiers:
+                cve_id = str(cve_id).strip().upper()
+                if not cve_id.startswith("CVE-"):
+                    continue
+
+                identity = (finding.product, finding.version, cve_id)
+                if identity in seen:
+                    continue
+                seen.add(identity)
+
+                records.append(
+                    CveFinding(
+                        run_id=run_id,
+                        cve_id=cve_id,
+                        product=finding.product,
+                        version=finding.version,
+                        cvss=None,
+                        epss=None,
+                        in_kev=False,
+                        applicable=None,
+                        ai_verdict=None,
+                        vex_status=None,
+                        risk_score=None,
+                    )
+                )
+                graph_links.append((technology_key(finding.product, finding.version), cve_id))
+
+        if records:
+            async with self._sessions() as session, session.begin():
+                session.add_all(records)
+
+        for tech_key, cve_id in graph_links:
+            await self._graph.link_tech_cve(
+                run_id=str(run_id),
+                tech_key=tech_key,
+                cve_id=cve_id,
+                cvss=None,
+                epss=None,
+                in_kev=False,
+                applicable=None,
+                vex_status=None,
+            )
+
+        return len(records)
 
     async def save_apis(self, run_id: uuid.UUID, items: Sequence[ApiInventoryItem]) -> int:
         async with self._sessions() as session, session.begin():

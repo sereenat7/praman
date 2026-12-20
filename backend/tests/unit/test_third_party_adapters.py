@@ -1,4 +1,5 @@
 import json
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 
 import httpx
@@ -22,7 +23,13 @@ class FixtureRunner:
     def __init__(self) -> None:
         self.argv: list[tuple[str, ...]] = []
 
-    async def run(self, argv, *, env=None, timeout_seconds=0):
+    async def run(
+        self,
+        argv: Sequence[str],
+        *,
+        env: Mapping[str, str] | None = None,
+        timeout_seconds: float = 0,
+    ) -> CommandResult:
         self.argv.append(tuple(argv))
         if argv[0] == "trufflehog":
             output = json.dumps(

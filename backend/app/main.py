@@ -57,7 +57,11 @@ def create_app(state: AppState | None = None) -> FastAPI:
             yield
             return
         settings = get_settings()
-        issuer, jwks_url = oidc_endpoints(settings.auth_sso_integration)
+        issuer, jwks_url = oidc_endpoints(
+            settings.auth_sso_integration,
+            issuer_override=settings.oidc_issuer,
+            jwks_url_override=settings.oidc_jwks_url,
+        )
         engine = create_engine(settings.postgres_dsn)
         driver = AsyncGraphDatabase.driver(
             settings.neo4j_uri, auth=(settings.neo4j_user, settings.neo4j_password)

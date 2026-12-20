@@ -10,6 +10,8 @@ PG_PORT := $(if $(PG_PORT),$(PG_PORT),5432)
 LIVE_ENV := POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/easm \
 	PRAMAN_IT_POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/easm \
 	NEO4J_URI=bolt://127.0.0.1:7687 \
+	OIDC_ISSUER=http://127.0.0.1:8090/labbank \
+	OIDC_JWKS_URL=http://127.0.0.1:8090/labbank/jwks \
 	AUTH_SSO_INTEGRATION=oidc_mock://http://127.0.0.1:8090/labbank
 
 .PHONY: help setup up down reset ps logs migrate test lint integration verify sim-check urls \
@@ -116,8 +118,8 @@ api: ## Run the FastAPI gateway on http://127.0.0.1:8000 (needs `make up`)
 ui: ## Run the Next.js dashboard on http://127.0.0.1:3000 (needs `make api`)
 	cd frontend && pnpm install --frozen-lockfile && pnpm dev
 
-ui-test: ## Frontend lint, types and unit tests
-	cd frontend && pnpm lint && pnpm tsc --noEmit && pnpm test
+ui-test: ## Frontend lint, type checks and browser E2E tests (needs infra + API)
+	cd frontend && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test:e2e
 
 eval: ## Run the baseline-vs-platform benchmark and store the report (needs `make migrate`)
 	cd backend && $(LIVE_ENV) uv run python -m evaluation.run --persist --out ../var/evaluation-latest.json

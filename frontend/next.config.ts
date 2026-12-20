@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 
-const config: NextConfig = {
+const nextConfig: NextConfig = {
   reactStrictMode: true,
-  poweredByHeader: false,
-  output: "standalone",
+  async rewrites() {
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: "http://localhost:8000/api/v1/:path*",
+      },
+    ];
+  },
 };
 
-export default config;
+export default nextConfig;

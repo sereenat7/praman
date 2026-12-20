@@ -1,12 +1,13 @@
 import type { Status, Tier } from "./types";
 
-/** Tier presentation: severity colour follows the SSVC tier, never the Expected Risk number. */
+/** Severity colour follows the SSVC tier, never the Expected Risk number (Design.md section 2). */
 export const TIER_META: Record<Tier, { color: string; icon: string; meaning: string }> = {
-  Act: { color: "var(--sev-critical)", icon: "▲", meaning: "Act as soon as possible; leadership informed" },
-  Attend: { color: "var(--sev-high)", icon: "◆", meaning: "Attend sooner than standard update cycles" },
-  "Track*": { color: "var(--sev-medium)", icon: "◇", meaning: "Track, with closer monitoring for changes" },
-  Track: { color: "var(--sev-low)", icon: "○", meaning: "Remediate within standard update cycles" },
+  Act: { color: "#F43F5E", icon: "▲", meaning: "Act as soon as possible; leadership informed" },
+  Attend: { color: "#FB923C", icon: "◆", meaning: "Attend sooner than standard update cycles" },
+  "Track*": { color: "#FACC15", icon: "◇", meaning: "Track, with closer monitoring for changes" },
+  Track: { color: "#38BDF8", icon: "○", meaning: "Remediate within standard update cycles" },
 };
+export const SAFE_COLOR = "#10B981";
 
 export function tierOrStatus(tier: Tier | null, status: Status): string {
   if (status === "Suppressed" || status === "Resolved") return status;
@@ -19,10 +20,7 @@ export interface RiskDisplay {
   reason: string | null;
 }
 
-/**
- * Expected Risk is shown as the rounded integer plus the raw value (Risk Scoring.md section 7);
- * a zero always carries its reason.
- */
+/** Expected Risk shows the rounded integer plus the raw value; a zero always carries its reason. */
 export function riskDisplay(
   shown: number | null | undefined,
   raw: string | null | undefined,
@@ -31,8 +29,7 @@ export function riskDisplay(
   if (shown === null || shown === undefined || raw === null || raw === undefined) {
     return { primary: "—", raw: null, reason: "not scored" };
   }
-  const isZero = shown === 0;
-  return { primary: String(shown), raw, reason: isZero ? (zeroReason ?? "no exposure") : null };
+  return { primary: String(shown), raw, reason: shown === 0 ? (zeroReason ?? "no exposure") : null };
 }
 
 /** Confidence is always two decimals, 0.00 to 1.00. */
@@ -53,6 +50,14 @@ export function metricText(value: string | null | undefined): string {
   return Number(value).toFixed(4);
 }
 
+/** Factors keep exact precision in the API; on screen they show at most six decimals. */
+export function factorText(value: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  return n.toFixed(6).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+}
+
 export function formatTime(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -60,7 +65,6 @@ export function formatTime(iso: string | null | undefined): string {
   return d.toISOString().replace("T", " ").slice(0, 16) + " UTC";
 }
 
-/** Human labels for internal flag codes. */
 export const FLAG_LABELS: Record<string, string> = {
   ai_discounted: "AI discounted",
   no_prod_reach: "No Prod reach",
@@ -77,13 +81,4 @@ export const FLAG_LABELS: Record<string, string> = {
 
 export function flagLabel(flag: string): string {
   return FLAG_LABELS[flag] ?? flag.replaceAll("_", " ");
-}
-
-/** Factors keep exact precision in the API; on screen they show at most six decimals. */
-export function factorText(value: string | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
-  const n = Number(value);
-  if (!Number.isFinite(n)) return value;
-  const text = n.toFixed(6);
-  return text.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 }

@@ -80,6 +80,7 @@ class TechActivities:
             findings += fingerprint.cloud_findings(cloud, known)
             merged = fingerprint.merge(f for f in findings if f.fqdn in known)
             written = await deps.store.save_tech(run_uuid(run.run_id), merged)
+            written_cves = await deps.store.save_cves(run_uuid(run.run_id), merged)
             by_layer: dict[str, int] = {}
             for f in merged:
                 for layer in f.source_layer.split("+"):
@@ -88,6 +89,7 @@ class TechActivities:
                 step="fingerprint_tech",
                 counts={
                     "tech_detections": written,
+                    "cve_findings": written_cves,
                     **{f"layer.{k}": v for k, v in by_layer.items()},
                 },
             )

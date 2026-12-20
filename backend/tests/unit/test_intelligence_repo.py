@@ -11,7 +11,7 @@ import pytest
 
 from adapters.intelligence import IntelCollection, VendorSource
 from db.intelligence_repo import IntelligenceRepository
-from db.models import ThreatLeadRow, VendorAdvisoryRow
+from db.models import ThreatLeadRow, ThreatLeadStatusEvent, VendorAdvisoryRow
 from intel.third_party import (
     AdvisoryStatus,
     LeadStatus,
@@ -123,7 +123,7 @@ async def test_lead_decision_appends_human_status_event() -> None:
         note="Independent evidence reviewed",
     )
 
-    event = session.added[0]
+    event = cast(ThreatLeadStatusEvent, session.added[0])
     assert event.previous_status == LeadStatus.LEAD_UNCORROBORATED.value
     assert event.status == LeadStatus.CORROBORATED.value
     assert event.actor == "analyst@example.test"

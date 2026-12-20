@@ -128,7 +128,7 @@ def harness() -> tuple[FastAPI, list[Any], FakeStarter]:
     starter = FakeStarter()
     state = AppState(
         settings=Settings(),
-        sessions=lambda: FakeSession(log),  # type: ignore[arg-type,return-value]
+        sessions=lambda: FakeSession(log),  # type: ignore[arg-type]
         graph=FakeGraph(),  # type: ignore[arg-type]
         validator=_validator(),
         gate=PolicyGate.from_path(
@@ -342,6 +342,14 @@ def test_oidc_endpoints_from_the_sso_setting() -> None:
     )
     assert oidc_endpoints("oidc_enterprise://https://sso.bank.internal/realm/")[0] == (
         "https://sso.bank.internal/realm"
+    )
+    assert oidc_endpoints(
+        "oidc_mock://http://mock-oidc:8080/labbank",
+        issuer_override="http://localhost:8090/labbank",
+        jwks_url_override="http://mock-oidc:8080/labbank/jwks",
+    ) == (
+        "http://localhost:8090/labbank",
+        "http://mock-oidc:8080/labbank/jwks",
     )
     for bad in ("saml://x", "oidc_mock://", "http://x"):
         with pytest.raises(ValueError, match="AUTH_SSO_INTEGRATION"):

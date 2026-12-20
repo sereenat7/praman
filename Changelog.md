@@ -5,6 +5,11 @@ Organized by sequential build phases (no calendar dates or timeframes).
 
 ## [Unreleased]
 
+### Environment Verification — 2026-12-20
+- **Verified locally:** backend unit suite `559 passed`; strict backend lint, formatting and mypy checks pass; frontend ESLint, TypeScript and production Next.js build pass; deterministic evaluation report generation succeeds.
+- **Blocked locally:** Docker is unavailable in the current environment, so Docker Compose, live Postgres/Neo4j/Temporal/Dependency-Track services, the Mode A discovery run, live integration tests, Playwright E2E tests and end-to-end API/UI verification remain pending a colleague environment with Docker.
+- **Frontend tooling:** Corepack supplies `pnpm 10.18.3`; the frontend package now declares that package-manager version.
+
 ### Architecture & Documentation Baseline
 - **Added:** Complete specification set (`CLAUDE.md`, `docs/prd.md`, `docs/architecture.md`, `docs/phases.md`, `docs/testing-and-verification.md`).
 - **Locked In:** 6-layer Dual-Mode architecture with unified `TARGET_POLICY` (`au.bank.in` passive-only in both Mode A and Mode B), Temporal orchestration, BBOT `-rf passive`, T2.2 (`Semgrep` + `mitmproxy2swagger` + `openapi-diff` + Pixie/Hubble), T3.1 (`wappalyzergo`/`retire.js` + `syft`/`cdxgen` + `coroot`/`osquery` + `cloudlist`), 3-tier Hybrid Environment Classifier (Snorkel -> GLiClass/SetFit -> Private-VPC LLM), OWASP Dependency-Track v5.1+, Neo4j + PostgreSQL, and Next.js + Sigma.js WebGL UI.

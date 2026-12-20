@@ -1,15 +1,17 @@
 import random
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
 from risk.bia import Bia, BiaAsset, TrustLink, parse_bia
 from risk.cvss import cvss_be
 from risk.expected_risk import RiskFactors, expected_risk, probability, raw_display, roundup_int
-from risk.graph import AttackGraph, Edge
+from risk.graph import AttackGraph, Edge, Reach
 from risk.rules import load_rules
 from risk.scoring import (
     FindingInput,
+    ScoreRecord,
     ScoringContext,
     graph_from_links,
     is_prod,
@@ -76,12 +78,12 @@ def _ctx(*, dev_pay_link: str | None = None) -> ScoringContext:
     )
 
 
-def _cve(ref: str, asset: str, **kw: object) -> FindingInput:
+def _cve(ref: str, asset: str, **kw: Any) -> FindingInput:
     base = dict(kind="CVE", identifier="CVE-2021-44228", asset=asset, cvss_vector=LOG4SHELL)
-    return FindingInput(ref=ref, **{**base, **kw})  # type: ignore[arg-type]
+    return FindingInput(ref=ref, **{**base, **kw})
 
 
-def _one(finding: FindingInput, ctx: ScoringContext) -> object:
+def _one(finding: FindingInput, ctx: ScoringContext) -> ScoreRecord:
     return score_findings(ctx, [finding])[0]
 
 
@@ -195,6 +197,7 @@ def test_missing_bia_takes_worst_case_and_flags() -> None:
     )
     record = score_findings(ctx, [_cve("x", NET, in_kev=True)])[0]
     assert "bia_missing" in record.flags
+    assert record.mission_well_being is not None
     assert record.mission_well_being.value == "High"
 
 
@@ -322,7 +325,13 @@ def test_cvss_fallbacks_are_flagged() -> None:
 
 
 # --- attack graph --------------------------------------------------------------------------
-def _reach(graph: AttackGraph, entries: dict[str, Decimal], *, hop: int = 6, exact: int = 14):
+def _reach(
+    graph: AttackGraph,
+    entries: dict[str, Decimal],
+    *,
+    hop: int = 6,
+    exact: int = 14,
+) -> Reach:
     return graph.reach(entries, hop_limit=hop, exact_limit=exact)
 
 

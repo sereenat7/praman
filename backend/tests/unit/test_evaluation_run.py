@@ -6,7 +6,9 @@ import importlib.util
 import json
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -55,7 +57,8 @@ def test_cvss_table_in_the_generator_matches_the_reference_calculator() -> None:
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    for vector, base, _weight in module.VECTORS:
+    vectors = cast(list[tuple[str, str, object]], module.__dict__["VECTORS"])
+    for vector, base, _weight in vectors:
         assert str(CVSS3(vector).base_score) == base, vector
 
 
@@ -66,13 +69,14 @@ METRICS = (
 
 
 def test_all_metrics_are_reported_for_both_systems(report: dict[str, object]) -> None:
+    sections = cast(dict[str, dict[str, Any]], report)
     for system in ("baseline", "platform"):
-        section = report[system]  # type: ignore[index]
+        section = sections[system]
         for metric in METRICS:
             assert metric in section, (system, metric)
         assert len(section["reliability"]) == 10
-    assert "fp_reduction_pct" in report["comparison"]  # type: ignore[operator]
-    assert report["environment"]["platform"]["per_class"]  # type: ignore[index]
+    assert "fp_reduction_pct" in sections["comparison"]
+    assert sections["environment"]["platform"]["per_class"]
 
 
 def test_report_is_deterministic_byte_for_byte(dataset: Dataset) -> None:
@@ -82,16 +86,18 @@ def test_report_is_deterministic_byte_for_byte(dataset: Dataset) -> None:
 
 
 def test_platform_never_drops_a_kev_listed_actionable_finding(report: dict[str, object]) -> None:
-    assert report["kev_guard"]["platform_missed"] == 0  # type: ignore[index]
-    assert report["kev_guard"]["actionable_kev_clusters"] >= 1  # type: ignore[index]
+    kev_guard = cast(dict[str, Any], report["kev_guard"])
+    assert kev_guard["platform_missed"] == 0
+    assert kev_guard["actionable_kev_clusters"] >= 1
 
 
 def test_report_records_how_it_was_produced(report: dict[str, object]) -> None:
+    dataset = cast(dict[str, Any], report["dataset"])
     assert report["llm_mode"] == "replay"
-    assert report["dataset"]["split"] == "test"  # type: ignore[index]
-    assert len(report["dataset"]["sha256"]) == 64  # type: ignore[index]
-    assert report["rules"]["sha256"] == RULES.sha256  # type: ignore[index]
-    assert "not analyst judgement" in report["dataset"]["labels"]  # type: ignore[index]
+    assert dataset["split"] == "test"
+    assert len(dataset["sha256"]) == 64
+    assert cast(dict[str, Any], report["rules"])["sha256"] == RULES.sha256
+    assert "not analyst judgement" in dataset["labels"]
 
 
 def test_tune_split_labels_cannot_change_the_test_report(dataset: Dataset) -> None:
@@ -116,7 +122,8 @@ def test_changing_the_seed_input_changes_the_dataset_not_the_code_path() -> None
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    first = module.render()
-    module.SEED = 1
-    assert module.render() != first
+    render = cast(Callable[[], str], module.__dict__["render"])
+    first = render()
+    module.__dict__["SEED"] = 1
+    assert render() != first
     assert Path(GENERATOR).exists()

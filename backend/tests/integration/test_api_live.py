@@ -24,7 +24,7 @@ ELEMENT_ID = re.compile(r"\d+:[0-9a-f-]{36}:\d+")
 
 
 async def _token(role: str) -> str:
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=15.0, trust_env=False) as client:
         try:
             response = await client.post(
                 f"{OIDC}/token",

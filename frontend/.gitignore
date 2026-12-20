@@ -2,7 +2,8 @@ node_modules
 .next
 out
 coverage
-next-env.d.ts
 playwright-report
 test-results
 *.tsbuildinfo
+.env*
+!.env.example

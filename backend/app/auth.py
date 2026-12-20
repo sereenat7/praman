@@ -45,15 +45,22 @@ class AuthError(Exception):
     """The bearer token is missing, malformed, expired or not trusted."""
 
 
-def oidc_endpoints(integration: str) -> tuple[str, str]:
-    """``(issuer, jwks_url)`` from ``AUTH_SSO_INTEGRATION`` (oidc_mock or oidc_enterprise)."""
+def oidc_endpoints(
+    integration: str, *, issuer_override: str | None = None, jwks_url_override: str | None = None
+) -> tuple[str, str]:
+    """Resolve the token issuer and JWKS endpoint from integration settings."""
     scheme, sep, rest = integration.partition("://")
     if not sep or scheme not in {"oidc_mock", "oidc_enterprise"} or not urlsplit(rest).hostname:
         raise ValueError(
             "AUTH_SSO_INTEGRATION must be oidc_mock://<issuer> or oidc_enterprise://<issuer>"
         )
-    issuer = rest.rstrip("/")
-    return issuer, f"{issuer}/jwks"
+    issuer = (issuer_override or rest).rstrip("/")
+    jwks_url = jwks_url_override or f"{issuer}/jwks"
+    if not urlsplit(issuer).scheme or not urlsplit(issuer).hostname:
+        raise ValueError("OIDC_ISSUER must be an absolute URL")
+    if not urlsplit(jwks_url).scheme or not urlsplit(jwks_url).hostname:
+        raise ValueError("OIDC_JWKS_URL must be an absolute URL")
+    return issuer, jwks_url
 
 
 JwksFetcher = Callable[[], Awaitable[dict[str, Any]]]
