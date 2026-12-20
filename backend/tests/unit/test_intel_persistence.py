@@ -10,6 +10,7 @@ from neo4j import AsyncDriver
 
 from adapters.base import ApiProtocol, AssetRecord
 from adapters.mode_a_sim import SimCsvAssetAdapter
+from db.models import TechDetection
 from db.neo4j_repo import Neo4jRepository
 from intel.models import (
     ApiInventoryItem,
@@ -24,7 +25,13 @@ from intel.models import (
     TechFinding,
     TlsCertificate,
 )
-from intel.persistence import api_rows, asset_rows, evidence_json, tech_rows
+from intel.persistence import (
+    _technology_matches_advisory,
+    api_rows,
+    asset_rows,
+    evidence_json,
+    tech_rows,
+)
 from tests.unit.adapter_fixtures import build, make_context
 from tests.unit.test_neo4j_repo import RecordingDriver
 
@@ -94,6 +101,22 @@ def test_tech_rows_keep_retire_hint() -> None:
     assert row.category == "js_library"
     assert row.evidence["vulnerable_hint"] == {"cve": ["CVE-2020-11022"]}
     assert row.evidence["items"][0]["source"] == "dns"
+
+
+def test_advisory_product_matching_includes_technology_version() -> None:
+    technology = TechDetection(
+        run_id=RUN,
+        asset_fqdn="gateway.labbank.local",
+        category="server",
+        product="Example Gateway",
+        version="1",
+        confidence=0.9,
+        source_layer="header",
+        evidence={"items": []},
+    )
+
+    assert _technology_matches_advisory(technology, {"example gateway 1"})
+    assert not _technology_matches_advisory(technology, {"example gateway 2"})
 
 
 def test_api_rows_have_name_confidence_evidence() -> None:

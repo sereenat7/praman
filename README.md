@@ -22,15 +22,18 @@ It runs in two modes, selected purely by environment variables:
 | 1 | Repo foundation, `TARGET_POLICY` gate, Postgres/Neo4j schemas, core Docker infra | ✅ Done, verified live |
 | 2 | Dual-Mode adapters (6 sim + 11 live), `labbank.local` simulation stack | ✅ Done (Mode A verified live) |
 | 3 | Passive discovery (BBOT, URLScan), tech & API intelligence | ✅ Code complete, unit-verified; live run pending ([details](docs/Discovery%20And%20Intelligence.md)) |
-| 4 | Environment classifier, Dependency-Track triage, private LLM judge | ⏳ Next |
-| 5 | Neo4j attack paths, risk scoring, snapshot diffs, webhooks | ⏳ |
-| 6 | FastAPI gateway, Next.js + Sigma.js dashboard, hardening | ⏳ |
+| 4 | Environment classification, vulnerability and SBOM intelligence | ✅ Code complete and unit-verified; live Dependency-Track/LLM integration pending |
+| 5 | Passive misconfigurations, threat/leak leads, vendor advisories | 🟡 Passive cached-evidence extractor delivered; threat/leak and vendor-advisory pipelines pending |
+| 6 | SSVC and Expected Risk, graph paths, deterministic deduplication and remediation | ⏳ Pending |
+| 7 | Rule-based baseline vs. platform evaluation harness | ⏳ Pending |
+| 8 | FastAPI, dashboard views, Sigma.js graph and RBAC | ⏳ Pending |
 
 ---
 
 ## Prerequisites
 
-- **macOS or Linux** with [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, with at least **6 GB RAM** allocated
+- **macOS, Windows or Linux** with a Docker-compatible runtime and at least **6 GB RAM** allocated. Docker Desktop works, but
+  **OrbStack (macOS)** or **Docker Engine inside WSL2 (Windows)** is much faster. See [Fast Local Setup](docs/Fast%20Local%20Setup.md).
 - **[uv](https://docs.astral.sh/uv/)**: `brew install uv`. uv installs Python 3.12 and all dependencies itself.
 - `make`, `git`, `curl`
 
@@ -61,7 +64,7 @@ make up           # starts core infra + simulation, waits until healthy, runs mi
 make verify       # lint, unit tests, live integration tests, simulation probes
 ```
 
-The first `make up` downloads several GB of images and takes a few minutes. Expected `make verify` result: **247 unit tests passed, 6 integration tests passed**, and every probe shows its expected status code.
+See [Changelog.md](Changelog.md) for the latest verification results and pending environment checks.
 
 ---
 
@@ -72,6 +75,7 @@ Run `make help` for the full list.
 | Command | What it does |
 |---|---|
 | `make up` | Start core infra + Mode A simulation, wait for health, migrate |
+| `make up-fast` | Same, but **without Dependency-Track** (12 containers instead of 22, about 3-4 GB less RAM); pair with `make verify-fast` |
 | `make down` | Stop everything (data is kept) |
 | `make reset` | Stop and **delete this stack's data** for a fresh start |
 | `make ps` | Container status |

@@ -113,6 +113,47 @@ async def test_enforce_http_fetch_audits_allow_and_deny(lab_gate: PolicyGate) ->
     assert sink.events[0].details["policy_hash"] == lab_gate.policy_hash
 
 
+def test_intel_feed_requires_allowlisted_https_host(lab_gate: PolicyGate) -> None:
+    decision = lab_gate.check_intel_feed(
+        "https://api.ransomware.live/v2/recentvictims",
+        allowed_hosts=("api.ransomware.live",),
+    )
+    assert decision.tool is Tool.INTEL_FEED
+    assert decision.passive_enforced
+
+    for url in (
+        "http://api.ransomware.live/v2/recentvictims",
+        "https://au.bank.in/",
+        "https://not-allowlisted.example/",
+    ):
+        with pytest.raises(PolicyViolationError) as exc:
+            lab_gate.check_intel_feed(url, allowed_hosts=("api.ransomware.live",))
+        assert exc.value.code is ViolationCode.INTEL_SOURCE_NOT_ALLOWED
+
+
+async def test_intel_feed_policy_audits_allow_and_deny(lab_gate: PolicyGate) -> None:
+    sink = RecordingAuditSink()
+    await lab_gate.enforce_intel_feed(
+        "https://api.ransomware.live/v2/recentvictims",
+        allowed_hosts=("api.ransomware.live",),
+        actor="worker",
+        role="system",
+        audit=sink,
+    )
+    with pytest.raises(PolicyViolationError):
+        await lab_gate.enforce_intel_feed(
+            "https://au.bank.in/",
+            allowed_hosts=("au.bank.in",),
+            actor="worker",
+            role="system",
+            audit=sink,
+        )
+    assert [event.action for event in sink.events] == [
+        "policy.intel_feed.allow",
+        "policy.intel_feed.deny",
+    ]
+
+
 def _write(tmp_path: Path, data: dict[str, Any]) -> Path:
     path = tmp_path / "policy.yml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")

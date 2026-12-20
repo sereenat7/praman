@@ -16,14 +16,16 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from adapters.base import AssetRecord
+from adapters.intelligence import VendorSource
 from db.models import ApiProtocol as DbApiProtocol
 from db.models import ApiSnapshot, AssetSnapshot, ScanMode, ScanRun, ScanStatus, TechDetection
-from db.neo4j_repo import Neo4jRepository
+from db.neo4j_repo import Neo4jRepository, technology_key
 from intel.models import ApiInventoryItem, Attribution, Evidence, InfraProfile, TechFinding
+from intel.third_party import VendorAdvisory
 
 
 def evidence_json(evidence: Sequence[Evidence]) -> dict[str, Any]:
@@ -149,6 +151,13 @@ def api_rows(run_id: uuid.UUID, items: Sequence[ApiInventoryItem]) -> list[ApiSn
         )
         for item in items
     ]
+
+
+def _technology_matches_advisory(technology: TechDetection, affected_products: set[str]) -> bool:
+    product = technology.product.strip().casefold()
+    version = (technology.version or "").strip().casefold()
+    names = {product, f"{product} {version}".strip(), f"{product}@{version}"}
+    return bool(names & affected_products)
 
 
 class DiscoveryStore:
@@ -282,3 +291,49 @@ class DiscoveryStore:
                 is_shadow=item.is_shadow,
             )
         return len(items)
+
+    async def save_vendor_intel_graph(
+        self,
+        run_id: uuid.UUID,
+        vendors: Sequence[VendorSource],
+        advisories: Sequence[VendorAdvisory],
+    ) -> None:
+        run = str(run_id)
+        for vendor in vendors:
+            await self._graph.upsert_third_party_vendor(
+                run_id=run,
+                vendor=vendor.name,
+                criticality=vendor.criticality.value,
+            )
+        technologies: list[TechDetection] = []
+        if any(advisory.affected_products for advisory in advisories):
+            async with self._sessions() as session:
+                result = await session.scalars(
+                    select(TechDetection).where(TechDetection.run_id == run_id)
+                )
+                technologies = list(result)
+        for advisory in advisories:
+            key = f"{advisory.vendor}:{advisory.advisory_id}:{advisory.dedup_key}"
+            await self._graph.upsert_vendor_advisory(
+                run_id=run,
+                vendor=advisory.vendor,
+                criticality=advisory.vendor_criticality.value,
+                key=key,
+                advisory_id=advisory.advisory_id,
+                title=advisory.title,
+                source=advisory.source,
+                source_ref=advisory.source_ref,
+                cve_ids=advisory.cve_ids,
+                signature_valid=advisory.signature_valid,
+                hash_valid=advisory.hash_valid,
+                status=advisory.status.value,
+            )
+            products = {product.casefold() for product in advisory.affected_products}
+            if products:
+                for technology in technologies:
+                    if _technology_matches_advisory(technology, products):
+                        await self._graph.link_vendor_advisory_tech(
+                            run_id=run,
+                            advisory_key=key,
+                            tech_key=technology_key(technology.product, technology.version),
+                        )

@@ -14,9 +14,11 @@ dependencies = [
     "temporalio>=1.38",
     "structlog>=24.4",
     "httpx>=0.29",
-    "defusedxml>=0.7.1",
+    "defusedxml>=0.7.1,<1",
     "fastapi>=0.168",
     "graphql-core>=3.2.5",
+    "packaging>=24.2",
+    "packageurl-python>=0.16",
 ]
 
 [project.optional-dependencies]
@@ -28,13 +30,18 @@ dev = [
     "types-PyYAML>=6.0.12",
     "types-defusedxml>=0.7",
 ]
+ml = [
+    "gliclass>=0.1.22",
+    "setfit>=1.2.0",
+    "snorkel>=0.10.0",
+]
 
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["app", "workers", "adapters", "db", "intel"]
+packages = ["app", "workers", "adapters", "db", "intel", "ml", "vuln"]
 
 [tool.uv]
 package = true

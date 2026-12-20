@@ -12,7 +12,9 @@ Dual-mode banking platform operating on a unified `TARGET_POLICY`:
 - **L1/L2 Internal/Cloud Adapters:** Anchore Syft, cdxgen, Coroot (`coroot-node-agent` eBPF), osquery, ProjectDiscovery `cloudlist`, Pixie / Cilium Hubble, `mitmproxy2swagger`
 - **L2 Extraction & API/Tech:** Offline `wappalyzergo`, `retire.js`, Semgrep, `php-soap/wsdl-reader`, OpenAPI/GraphQL SDL parsers, `openapi-diff`
 - **L2 Hybrid Environment Classifier:** Snorkel Labeling Functions -> GLiClass (cold-start) -> SetFit (fine-tuned) -> Private-VPC LLM fallback (OpenAI-compatible `LLM_BASE_URL`)
-- **L3 Vulnerability & Triage:** OWASP Dependency-Track v5.1+ (NVD, OSV, GHSA, CISA/ENISA KEV, FIRST EPSS, VEX) + Private-VPC LLM CVE Applicability Judge + Nuclei (strictly `labbank.local` / authorized window only)
+- **L3 Vulnerability & Triage:** OWASP Dependency-Track v5.1+ (NVD, OSV, GHSA, CISA/ENISA KEV, FIRST EPSS, VEX, SPDX license policies) + Aqua Trivy (distro backport-aware advisories, IaC/container misconfig) + OSSF malicious-packages (OSV) + DataDog GuardDog (optional) + Private-VPC LLM CVE Applicability Judge + Nuclei (strictly `labbank.local` / authorized window only)
+- **L1/L3 Threat & Third-Party Intel:** OpenCTI (STIX 2.1/TAXII 2.1) + RansomLook / Ransomware.live public APIs + TruffleHog (`--no-verification` only) + `gocsaf/csaf` (CSAF 2.0/2.1) + vendor RSS/status-page collectors
+- **Risk Model:** CISA SSVC tree (Act/Attend/Track\*/Track) + Probabilistic Expected Risk (`docs/Risk Scoring.md` v0.3); no heuristic weighted sums
 - **L4 Storage & Graph:** Neo4j (attack paths & supply chain) + PostgreSQL (immutable snapshots, structural diffs, evidence/confidence ledger, RBI audit trail)
 - **L5 Backend & UI:** FastAPI (Python 3.12) + Next.js (TypeScript, App Router, Tailwind CSS) + Sigma.js (WebGL + Graphology) + OIDC/SAML RBAC + SIEM/Jira/ServiceNow webhooks
 
@@ -54,6 +56,8 @@ Dual-mode banking platform operating on a unified `TARGET_POLICY`:
 3. **NEVER** expose raw internal DB IDs (`uuid`, `elementId`) in user-facing UI/exports; always surface human-readable asset/API names, evidence, and confidence scores (`0.00–1.00`).
 4. **NEVER** use `APScheduler` or `Cytoscape.js`; Temporal and Sigma.js (WebGL) are locked in.
 5. **NEVER** leave `TODO`, `TBD`, or placeholder stubs in production code.
+6. **NEVER** authenticate with, test, or verify leaked credentials, store raw secret values, or access criminal systems/leak sites directly. Every threat or leak match is `LEAD_UNCORROBORATED` (source, timestamp, confidence) and never feeds risk scoring until an analyst corroborates it.
+7. **NEVER** let the LLM suppress a finding or change an SSVC tier; only a human-accepted VEX statement suppresses.
 
 ## Strict Environment-Constraint Protocol
 If any required tool, service, or runtime (e.g., Docker, PostgreSQL, Neo4j, Temporal, Dependency-Track, eBPF/Pixie/Coroot, or local LLM runtime) is missing or unavailable on the local machine:
@@ -63,7 +67,11 @@ If any required tool, service, or runtime (e.g., Docker, PostgreSQL, Neo4j, Temp
 4. **Mark runtime/integration execution** as pending verification by a developer colleague who has the full environment configured, and log it in `CHANGELOG.md`.
 
 ## Deep Documentation
-- Product Requirements & Acceptance Criteria: `@docs/prd.md`
-- System Architecture, Schemas & API Contracts: `@docs/architecture.md`
-- Phase-by-Phase Execution Plan: `@docs/phases.md`
-- Testing & Verification Strategy: `@docs/testing-and-verification.md`
+Docs describe capabilities, contracts, acceptance criteria and boundaries; module and file names are chosen during implementation to fit the codebase and recorded in `Changelog.md`.
+- Product Requirements, Guardrails & Acceptance Criteria: `docs/Prd.md`
+- System Architecture, Schemas & API Contracts: `docs/Architecture.md`
+- Phase-by-Phase Execution Plan (with roadmap Workstream A–H map): `docs/Phases.md`
+- Testing & Verification Strategy: `docs/Testing And Verification.md`
+- Risk Scoring (SSVC CISA + Expected Risk): `docs/Risk Scoring.md`
+- Evaluation Harness (baseline vs. platform): `docs/Evaluation.md`
+- Phase 3 discovery details: `docs/Discovery And Intelligence.md`; UI system: `docs/Design.md`; decisions: `docs/adr/`

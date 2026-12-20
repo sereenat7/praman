@@ -19,6 +19,7 @@
     {"type": "library", "bom-ref": "pkg:pypi/urllib3@1.26.4", "name": "urllib3", "version": "1.26.4", "purl": "pkg:pypi/urllib3@1.26.4"},
     {"type": "library", "bom-ref": "pkg:pypi/requests@2.25.1", "name": "requests", "version": "2.25.1", "purl": "pkg:pypi/requests@2.25.1"},
     {"type": "library", "bom-ref": "pkg:pypi/graphql-core@3.2.3", "name": "graphql-core", "version": "3.2.3", "purl": "pkg:pypi/graphql-core@3.2.3"},
-    {"type": "library", "bom-ref": "pkg:pypi/jinja2@2.11.2", "name": "jinja2", "version": "2.11.2", "purl": "pkg:pypi/jinja2@2.11.2"}
+    {"type": "library", "bom-ref": "pkg:pypi/jinja2@2.11.2", "name": "jinja2", "version": "2.11.2", "purl": "pkg:pypi/jinja2@2.11.2"},
+    {"type": "library", "bom-ref": "pkg:pypi/labbank-malicious-fixture@1.0.0", "name": "labbank-malicious-fixture", "version": "1.0.0", "purl": "pkg:pypi/labbank-malicious-fixture@1.0.0", "licenses": [{"license": {"id": "AGPL-3.0-only"}}]}
   ]
 }

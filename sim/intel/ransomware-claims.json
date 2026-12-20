@@ -1,0 +1,12 @@
+{
+  "victims": [
+    {
+      "id": "simulated-claim-001",
+      "victim": "au.bank.in",
+      "title": "Simulation-only ransomware claim",
+      "description": "Synthetic fixture; no real group or victim claim.",
+      "date": "2026-12-17T00:00:00Z",
+      "url": "https://example.invalid/simulation/claim-001"
+    }
+  ]
+}

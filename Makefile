@@ -13,7 +13,14 @@ LIVE_ENV := POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/eas
 	AUTH_SSO_INTEGRATION=oidc_mock://http://127.0.0.1:8090/labbank
 
 .PHONY: help setup up down reset ps logs migrate test lint integration verify sim-check urls \
+	up-fast integration-fast verify-fast \
 	scanner-build worker-up worker-logs discover-lab bbot-reconcile
+
+# Fast profile: everything except OWASP Dependency-Track (Hyades) and its Redpanda broker.
+# 12 containers instead of 22, roughly 3-4 GB less RAM. Use `make up` when you need L3 vulnerability work.
+FAST_SERVICES := postgres neo4j temporal temporal-ui \
+	labbank-netbanking labbank-payments labbank-corebanking labbank-graphql \
+	labbank-uat-netbanking labbank-dev-payments mock-oidc sim-webhook
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -24,6 +31,10 @@ setup: ## One-time: create infra/.env and install backend dependencies
 
 up: ## Start core infra + Mode A simulation, then migrate
 	$(COMPOSE) up -d --build --wait
+	@"$(MAKE)" --no-print-directory migrate
+
+up-fast: ## Start core infra + simulation WITHOUT Dependency-Track (faster, lighter), then migrate
+	$(COMPOSE) up -d --build --wait $(FAST_SERVICES)
 	@"$(MAKE)" --no-print-directory migrate
 
 down: ## Stop everything (data kept)
@@ -42,7 +53,7 @@ migrate: ## Apply Postgres migrations and Neo4j schema
 	cd backend && $(LIVE_ENV) uv run alembic upgrade head && $(LIVE_ENV) uv run python -m db.bootstrap_graph
 
 lint: ## ruff + mypy (strict)
-	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app workers adapters db intel tests
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app workers adapters db intel ml vuln tests
 
 test: ## Unit tests (no Docker needed)
 	cd backend && uv run pytest tests/unit -q
@@ -61,6 +72,11 @@ sim-check: ## Probe the simulation: shadow APIs, auth, OIDC, webhook, adapter he
 
 verify: lint test integration sim-check ## Everything: static checks, unit, live integration, sim probes
 
+integration-fast: ## Integration tests that do not need Dependency-Track (pairs with up-fast)
+	cd backend && $(LIVE_ENV) uv run pytest tests/integration -v -k "not dependency_track"
+
+verify-fast: lint test integration-fast sim-check ## verify, for a stack started with up-fast
+
 urls: ## Print the local web UIs
 	@echo "Temporal UI       http://127.0.0.1:8088"
 	@echo "Neo4j Browser     http://127.0.0.1:7474   (neo4j / praman-neo4j)"
@@ -68,19 +84,28 @@ urls: ## Print the local web UIs
 	@echo "Mock OIDC         http://127.0.0.1:8090/labbank/.well-known/openid-configuration"
 	@echo "Webhook sink      http://127.0.0.1:9000/received/siem"
 
-# --------------------------------------------------------------------- Phase 3 discovery
+# --------------------------------------------------------------------- Discovery and Phase 4 worker
 WORKER := $(COMPOSE) --profile worker
 
-scanner-build: ## Build the discovery worker image with every scanner CLI (slow the first time)
+scanner-build: ## Build the discovery and vulnerability worker image with scanner CLIs
 	$(WORKER) build praman-worker
 
 worker-up: ## Start the discovery worker (run `make up` first)
 	$(WORKER) up -d --wait praman-worker
 
+LLM_BASE_MODEL ?= qwen2.5:1.5b-instruct
+
+llm-up: ## Start the private local LLM (Ollama, internal network only)
+	$(WORKER) up -d --wait ollama
+
+llm-pull: ## Download the base model and create the praman-judge model (one-time)
+	$(WORKER) exec -T ollama ollama pull $(LLM_BASE_MODEL)
+	$(WORKER) exec -T ollama ollama create praman-judge -f /modelfile/Modelfile
+
 worker-logs: ## Follow the discovery worker logs
 	$(WORKER) logs -f praman-worker
 
-discover-lab: ## Run Phase 3 discovery against the simulated bank (labbank.local)
+discover-lab: ## Run discovery and Phase 4 analysis against the simulated bank
 	$(WORKER) exec -T praman-worker python -m workers.start_scan --lab
 
 bbot-reconcile: ## Check the BBOT passive allowlist against the installed BBOT version

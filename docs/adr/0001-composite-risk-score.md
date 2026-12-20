@@ -1,6 +1,6 @@
 # ADR 0001: Composite risk score model
 
-- **Status:** Proposed (v0.2). Waiting for risk-committee sign-off.
+- **Status:** Superseded by [ADR 0003](0003-ssvc-cisa-and-expected-risk.md) (CISA SSVC tier + Probabilistic Expected Risk). Kept for history; the attack-graph, worst-case, rounding and human-only-suppression decisions carry forward into ADR 0003.
 - **Applies to:** PRD T5.1, Phase 5 (Multi-Factor Risk Scorer)
 - **Specification:** [`../Risk Scoring.md`](../Risk%20Scoring.md) · **Research and citations:** [`../Risk Scoring Research.md`](../Risk%20Scoring%20Research.md)
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Banking Platform Security Notices</title>
+    <item>
+      <guid>SIM-RSS-001</guid>
+      <title>Simulation-only security notice for Example Gateway</title>
+      <description>Synthetic status-page fixture; no real vulnerability is described.</description>
+      <link>https://example.invalid/simulation/advisory/SIM-RSS-001</link>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
