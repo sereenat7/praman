@@ -40,8 +40,66 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
     "snapshot_diffs": {
         "id", "prev_run_id", "curr_run_id", "entity_type", "change_type", "summary", "created_at",
     },
+    "score_records": {
+        "id", "run_id", "finding_ref", "kind", "identifier", "asset_name", "status", "tier",
+        "exploitation", "automatable", "technical_impact", "mission_well_being",
+        "decision_sources", "p_threat", "exposure", "ai_applicability", "p_reach", "cvss_be",
+        "b_blast", "expected_risk", "expected_risk_without_ai", "shown_risk", "flags", "targets",
+        "attack_path", "in_kev", "epss", "rules_version", "rules_sha256", "bia_version",
+        "scored_at",
+    },
+    "bia_snapshots": {"id", "run_id", "version", "document", "created_at"},
+    "vex_events": {"id", "dedup_key", "state", "justification", "actor", "created_at"},
+    "finding_status_events": {"id", "dedup_key", "status", "actor", "note", "created_at"},
+    "webhook_deliveries": {
+        "id", "run_id", "event_type", "target_host", "payload_sha256", "status", "http_status",
+        "detail", "created_at",
+    },
+    "evaluation_runs": {
+        "id", "dataset_version", "dataset_sha256", "seed", "split", "rules_version",
+        "rules_sha256", "llm_mode", "report", "report_sha256", "created_at",
+    },
     "audit_logs": {
         "id", "actor", "role", "action", "resource", "policy_enforced", "details", "created_at",
+    },
+    "findings": {
+        "id", "run_id", "kind", "dedup_key", "asset_name", "component_name",
+        "component_version", "component_purl", "identifier", "primary_source",
+        "primary_confidence", "sources", "duplicate_count", "evidence", "cvss_base",
+        "cvss_vector", "epss", "in_kev", "kev_sources", "vex_state", "vex_accepted_by",
+        "vex_accepted_at", "ai_applicability_probability", "ai_justification",
+        "fixed_versions", "created_at",
+    },
+    "remediation_guidance": {
+        "id", "finding_id", "recommended_version", "compensating_controls", "generated_by",
+        "model_id", "created_at",
+    },
+    "env_feedback": {
+        "id", "asset_fqdn", "environment", "verified_by", "verified_at", "features",
+    },
+    "environment_classifications": {
+        "id", "run_id", "asset_fqdn", "environment", "confidence", "classifier_tier",
+        "details", "created_at",
+    },
+    "threat_leads": {
+        "id", "run_id", "dedup_key", "lead_type", "source", "source_ref", "matched_term",
+        "observed_at", "collected_at", "confidence", "status", "duplicate_count",
+        "evidence_excerpt", "secret_fingerprint", "duplicate_sources", "created_at",
+    },
+    "threat_lead_status_events": {
+        "id", "lead_id", "previous_status", "status", "actor", "note", "created_at",
+    },
+    "vendor_snapshots": {
+        "id", "run_id", "name", "criticality", "aliases", "created_at",
+    },
+    "vendor_advisories": {
+        "id", "run_id", "dedup_key", "advisory_id", "vendor", "vendor_criticality", "title",
+        "summary", "source", "source_ref", "published_at", "collected_at", "cve_ids",
+        "affected_products", "fixed_versions", "signature_valid", "hash_valid", "status",
+        "created_at",
+    },
+    "vendor_advisory_status_events": {
+        "id", "advisory_id", "previous_status", "status", "actor", "note", "created_at",
     },
 }  # fmt: skip
 
@@ -119,7 +177,7 @@ def test_downgrade_sql_reverses_everything() -> None:
     cfg.set_main_option("sqlalchemy.url", "postgresql+asyncpg://u:p@localhost/praman")
     buffer = io.StringIO()
     cfg.output_buffer = buffer
-    command.downgrade(cfg, "0002_phase3_evidence:base", sql=True)
+    command.downgrade(cfg, "head:base", sql=True)
     sql = buffer.getvalue()
     for table in EXPECTED_COLUMNS:
         assert f"DROP TABLE {table}" in sql

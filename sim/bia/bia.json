@@ -1,0 +1,129 @@
+{
+  "version": "sim-bia-2026.1",
+  "assets": [
+    {
+      "fqdn": "au.bank.in",
+      "mission_prevalence": "Essential",
+      "well_being": "Material",
+      "cr": "M",
+      "ir": "M",
+      "ar": "H"
+    },
+    {
+      "fqdn": "www.au.bank.in",
+      "mission_prevalence": "Support",
+      "well_being": "Minimal",
+      "cr": "L",
+      "ir": "M",
+      "ar": "M"
+    },
+    {
+      "fqdn": "netbanking.labbank.local",
+      "mission_prevalence": "Essential",
+      "well_being": "Irreversible",
+      "cr": "H",
+      "ir": "H",
+      "ar": "H"
+    },
+    {
+      "fqdn": "payments.labbank.local",
+      "mission_prevalence": "Essential",
+      "well_being": "Irreversible",
+      "cr": "H",
+      "ir": "H",
+      "ar": "H"
+    },
+    {
+      "fqdn": "corebanking.labbank.local",
+      "mission_prevalence": "Essential",
+      "well_being": "Irreversible",
+      "cr": "H",
+      "ir": "H",
+      "ar": "H"
+    },
+    {
+      "fqdn": "graphql.labbank.local",
+      "mission_prevalence": "Support",
+      "well_being": "Material",
+      "cr": "H",
+      "ir": "M",
+      "ar": "M"
+    },
+    {
+      "fqdn": "uat-netbanking.labbank.local",
+      "mission_prevalence": "Minimal",
+      "well_being": "Minimal",
+      "cr": "L",
+      "ir": "L",
+      "ar": "L"
+    },
+    {
+      "fqdn": "dev-payments.labbank.local",
+      "mission_prevalence": "Minimal",
+      "well_being": "Minimal",
+      "cr": "L",
+      "ir": "L",
+      "ar": "L"
+    },
+    {
+      "fqdn": "sso.labbank.local",
+      "mission_prevalence": "Essential",
+      "well_being": "Material",
+      "cr": "H",
+      "ir": "H",
+      "ar": "H"
+    },
+    {
+      "fqdn": "siem.labbank.local",
+      "mission_prevalence": "Support",
+      "well_being": "Minimal",
+      "cr": "M",
+      "ir": "H",
+      "ar": "M"
+    }
+  ],
+  "trust_links": [
+    {
+      "src": "netbanking.labbank.local",
+      "dst": "corebanking.labbank.local",
+      "kind": "service-call",
+      "confidence": 0.9,
+      "evidence": "netbanking-web calls the core banking SOAP service (seeded dependency register)"
+    },
+    {
+      "src": "payments.labbank.local",
+      "dst": "corebanking.labbank.local",
+      "kind": "service-call",
+      "confidence": 0.9,
+      "evidence": "payments-service posts settlements to the core banking SOAP service (seeded dependency register)"
+    },
+    {
+      "src": "graphql.labbank.local",
+      "dst": "corebanking.labbank.local",
+      "kind": "service-call",
+      "confidence": 0.8,
+      "evidence": "customer-graphql resolves balances through core banking (seeded dependency register)"
+    },
+    {
+      "src": "sso.labbank.local",
+      "dst": "netbanking.labbank.local",
+      "kind": "sso",
+      "confidence": 0.7,
+      "evidence": "netbanking accepts sessions issued by the shared identity provider"
+    },
+    {
+      "src": "sso.labbank.local",
+      "dst": "payments.labbank.local",
+      "kind": "sso",
+      "confidence": 0.7,
+      "evidence": "payments accepts sessions issued by the shared identity provider"
+    },
+    {
+      "src": "dev-payments.labbank.local",
+      "dst": "payments.labbank.local",
+      "kind": "shared-credentials",
+      "confidence": 0.6,
+      "evidence": "dev-payments uses the production payments database credentials (seeded dependency register)"
+    }
+  ]
+}

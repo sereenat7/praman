@@ -66,6 +66,9 @@ class RecordingStore:
         self.tech = list(findings)
         return len(findings)
 
+    async def save_cves(self, run_id: uuid.UUID, findings: Sequence[TechFinding]) -> int:
+        return 0
+
     async def save_apis(self, run_id: uuid.UUID, items: Sequence[ApiInventoryItem]) -> int:
         self.apis = list(items)
         return len(items)

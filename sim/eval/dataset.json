@@ -1,0 +1,5649 @@
+{
+ "assets": [
+  {
+   "authenticated_ratio": 0.67,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Essential",
+    "well_being": "Material"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": true,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "cards.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0726,
+    "Prod": 0.5896,
+    "QA": 0.0482,
+    "Sandbox": 0.0876,
+    "Test": 0.1181,
+    "UAT": 0.0839
+   },
+   "requests": 1237,
+   "split": "test",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.13,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "UAT",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "dev-fx.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.5838,
+    "Prod": 0.1985,
+    "QA": 0.0208,
+    "Sandbox": 0.1089,
+    "Test": 0.0572,
+    "UAT": 0.0308
+   },
+   "requests": 71,
+   "split": "test",
+   "true_environment": "Dev"
+  },
+  {
+   "authenticated_ratio": 0.21,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "dev-loans.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.7362,
+    "Prod": 0.0726,
+    "QA": 0.0764,
+    "Sandbox": 0.0516,
+    "Test": 0.0499,
+    "UAT": 0.0133
+   },
+   "requests": 16,
+   "split": "test",
+   "true_environment": "Dev"
+  },
+  {
+   "authenticated_ratio": 0.2,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "dev-rewards.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [
+    "Rewards Dev"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.6222,
+    "Prod": 0.0377,
+    "QA": 0.1173,
+    "Sandbox": 0.0693,
+    "Test": 0.1057,
+    "UAT": 0.0479
+   },
+   "requests": 110,
+   "split": "tune",
+   "true_environment": "Dev"
+  },
+  {
+   "authenticated_ratio": 0.1,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "UAT",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "loans-new.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": true,
+   "page_titles": [
+    "Loans UAT"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.01,
+    "Prod": 0.0013,
+    "QA": 0.0092,
+    "Sandbox": 0.0052,
+    "Test": 0.9642,
+    "UAT": 0.0101
+   },
+   "requests": 40,
+   "split": "tune",
+   "true_environment": "UAT"
+  },
+  {
+   "authenticated_ratio": 0.2,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "loans-new.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": true,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0641,
+    "Prod": 0.0234,
+    "QA": 0.0522,
+    "Sandbox": 0.7349,
+    "Test": 0.0626,
+    "UAT": 0.0628
+   },
+   "requests": 7,
+   "split": "tune",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.83,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Support",
+    "well_being": "Material"
+   },
+   "cmdb_environment": "UAT",
+   "edge_protected": true,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "loans.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0725,
+    "Prod": 0.6468,
+    "QA": 0.0322,
+    "Sandbox": 0.0446,
+    "Test": 0.1348,
+    "UAT": 0.0692
+   },
+   "requests": 676,
+   "split": "test",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.06,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "UAT",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "netbanking-new.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": true,
+   "page_titles": [
+    "Netbanking Test"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.0256,
+    "Prod": 0.1087,
+    "QA": 0.0574,
+    "Sandbox": 0.084,
+    "Test": 0.0718,
+    "UAT": 0.6524
+   },
+   "requests": 72,
+   "split": "test",
+   "true_environment": "Test"
+  },
+  {
+   "authenticated_ratio": 0.74,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Essential",
+    "well_being": "Irreversible"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": true,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "netbanking.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0431,
+    "Prod": 0.6186,
+    "QA": 0.0541,
+    "Sandbox": 0.1194,
+    "Test": 0.1536,
+    "UAT": 0.0112
+   },
+   "requests": 3097,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.0,
+   "bia": {
+    "ar": "L",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 5,
+   "fqdn": "new1-netbanking.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.8666,
+    "Prod": 0.0314,
+    "QA": 0.0504,
+    "Sandbox": 0.0176,
+    "Test": 0.0153,
+    "UAT": 0.0187
+   },
+   "requests": 8,
+   "split": "test",
+   "true_environment": "Dev"
+  },
+  {
+   "authenticated_ratio": 0.0,
+   "bia": {
+    "ar": "L",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 7,
+   "fqdn": "new2-rewards.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0492,
+    "Prod": 0.6846,
+    "QA": 0.0262,
+    "Sandbox": 0.0577,
+    "Test": 0.0335,
+    "UAT": 0.1488
+   },
+   "requests": 25,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.0,
+   "bia": {
+    "ar": "L",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 7,
+   "fqdn": "new3-rewards.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.8945,
+    "Prod": 0.0118,
+    "QA": 0.03,
+    "Sandbox": 0.0111,
+    "Test": 0.0344,
+    "UAT": 0.0183
+   },
+   "requests": 79,
+   "split": "tune",
+   "true_environment": "Dev"
+  },
+  {
+   "authenticated_ratio": 0.0,
+   "bia": {
+    "ar": "L",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 3,
+   "fqdn": "new4-fx.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0254,
+    "Prod": 0.6718,
+    "QA": 0.0955,
+    "Sandbox": 0.0313,
+    "Test": 0.091,
+    "UAT": 0.0851
+   },
+   "requests": 11,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.32,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Dev",
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=dev"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "onboarding-v2.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": true,
+   "page_titles": [
+    "Onboarding Dev"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.6584,
+    "Prod": 0.0263,
+    "QA": 0.083,
+    "Sandbox": 0.0124,
+    "Test": 0.0796,
+    "UAT": 0.1403
+   },
+   "requests": 74,
+   "split": "tune",
+   "true_environment": "Dev"
+  },
+  {
+   "authenticated_ratio": 0.84,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Support",
+    "well_being": "Material"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": true,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "onboarding.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0637,
+    "Prod": 0.7797,
+    "QA": 0.0581,
+    "Sandbox": 0.0388,
+    "Test": 0.054,
+    "UAT": 0.0056
+   },
+   "requests": 3665,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.87,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Essential",
+    "well_being": "Irreversible"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": true,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "payments.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0274,
+    "Prod": 0.7443,
+    "QA": 0.0593,
+    "Sandbox": 0.0355,
+    "Test": 0.1153,
+    "UAT": 0.0182
+   },
+   "requests": 1566,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.26,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=qa"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "qa-fx.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [
+    "Fx QA"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.7331,
+    "Prod": 0.0211,
+    "QA": 0.1184,
+    "Sandbox": 0.0345,
+    "Test": 0.0382,
+    "UAT": 0.0547
+   },
+   "requests": 25,
+   "split": "test",
+   "true_environment": "QA"
+  },
+  {
+   "authenticated_ratio": 0.34,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "QA",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "qa-loans.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.056,
+    "Prod": 0.1199,
+    "QA": 0.6138,
+    "Sandbox": 0.0394,
+    "Test": 0.101,
+    "UAT": 0.0699
+   },
+   "requests": 90,
+   "split": "test",
+   "true_environment": "QA"
+  },
+  {
+   "authenticated_ratio": 0.1,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "QA",
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=qa"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "qa-netbanking.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0081,
+    "Prod": 0.0058,
+    "QA": 0.923,
+    "Sandbox": 0.0126,
+    "Test": 0.0186,
+    "UAT": 0.0319
+   },
+   "requests": 92,
+   "split": "tune",
+   "true_environment": "QA"
+  },
+  {
+   "authenticated_ratio": 0.32,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "QA",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "qa-rewards.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0069,
+    "Prod": 0.0336,
+    "QA": 0.8482,
+    "Sandbox": 0.0521,
+    "Test": 0.0364,
+    "UAT": 0.0228
+   },
+   "requests": 44,
+   "split": "test",
+   "true_environment": "QA"
+  },
+  {
+   "authenticated_ratio": 0.61,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Support",
+    "well_being": "Material"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": true,
+   "env_headers": [
+    "x-environment=prod"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "rewards.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.1145,
+    "Prod": 0.1777,
+    "QA": 0.5511,
+    "Sandbox": 0.094,
+    "Test": 0.022,
+    "UAT": 0.0407
+   },
+   "requests": 1843,
+   "split": "test",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.11,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "sandbox-fx.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [
+    "Fx Sandbox"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.0117,
+    "Prod": 0.0531,
+    "QA": 0.0142,
+    "Sandbox": 0.8894,
+    "Test": 0.0275,
+    "UAT": 0.0042
+   },
+   "requests": 116,
+   "split": "tune",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.19,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "sandbox-netbanking.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0386,
+    "Prod": 0.0413,
+    "QA": 0.0345,
+    "Sandbox": 0.8258,
+    "Test": 0.0551,
+    "UAT": 0.0048
+   },
+   "requests": 115,
+   "split": "test",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.06,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=sandbox"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "sandbox-onboarding.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0764,
+    "Prod": 0.0976,
+    "QA": 0.0898,
+    "Sandbox": 0.5687,
+    "Test": 0.0733,
+    "UAT": 0.0942
+   },
+   "requests": 13,
+   "split": "tune",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.39,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "sandbox-payments.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0785,
+    "Prod": 0.0517,
+    "QA": 0.0771,
+    "Sandbox": 0.6722,
+    "Test": 0.1041,
+    "UAT": 0.0164
+   },
+   "requests": 43,
+   "split": "tune",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.12,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=sandbox"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "sandbox-rewards.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [
+    "Rewards Sandbox"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.0444,
+    "Prod": 0.0326,
+    "QA": 0.0436,
+    "Sandbox": 0.8271,
+    "Test": 0.0231,
+    "UAT": 0.0292
+   },
+   "requests": 106,
+   "split": "tune",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.02,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "Sandbox",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "statements-v2.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": true,
+   "page_titles": [
+    "Statements Sandbox"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.064,
+    "Prod": 0.1008,
+    "QA": 0.0647,
+    "Sandbox": 0.7188,
+    "Test": 0.0181,
+    "UAT": 0.0337
+   },
+   "requests": 84,
+   "split": "test",
+   "true_environment": "Sandbox"
+  },
+  {
+   "authenticated_ratio": 0.52,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Support",
+    "well_being": "Material"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=prod"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "statements.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0136,
+    "Prod": 0.9498,
+    "QA": 0.0022,
+    "Sandbox": 0.003,
+    "Test": 0.0142,
+    "UAT": 0.0172
+   },
+   "requests": 2909,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.04,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "UAT",
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=qa"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "statements2.eval.example",
+   "has_http": false,
+   "internet_facing": false,
+   "misleading_name": true,
+   "page_titles": [
+    "Statements QA"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.7503,
+    "Prod": 0.0459,
+    "QA": 0.0475,
+    "Sandbox": 0.0851,
+    "Test": 0.0182,
+    "UAT": 0.053
+   },
+   "requests": 67,
+   "split": "tune",
+   "true_environment": "QA"
+  },
+  {
+   "authenticated_ratio": 0.2,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "test-cards.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": false,
+   "page_titles": [
+    "Cards Test"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.0183,
+    "Prod": 0.0141,
+    "QA": 0.0351,
+    "Sandbox": 0.0346,
+    "Test": 0.8576,
+    "UAT": 0.0403
+   },
+   "requests": 2,
+   "split": "test",
+   "true_environment": "Test"
+  },
+  {
+   "authenticated_ratio": 0.77,
+   "bia": {
+    "ar": "M",
+    "cr": "H",
+    "ir": "H",
+    "mission_prevalence": "Support",
+    "well_being": "Material"
+   },
+   "cmdb_environment": "Prod",
+   "edge_protected": true,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "test-fx.eval.example",
+   "has_http": true,
+   "internet_facing": true,
+   "misleading_name": true,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0326,
+    "Prod": 0.6023,
+    "QA": 0.0678,
+    "Sandbox": 0.1019,
+    "Test": 0.0845,
+    "UAT": 0.1109
+   },
+   "requests": 2161,
+   "split": "tune",
+   "true_environment": "Prod"
+  },
+  {
+   "authenticated_ratio": 0.17,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "test-loans.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0682,
+    "Prod": 0.0655,
+    "QA": 0.0507,
+    "Sandbox": 0.0647,
+    "Test": 0.7349,
+    "UAT": 0.016
+   },
+   "requests": 108,
+   "split": "tune",
+   "true_environment": "Test"
+  },
+  {
+   "authenticated_ratio": 0.33,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=test"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "test-rewards.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [
+    "Rewards Test"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.0215,
+    "Prod": 0.0507,
+    "QA": 0.0453,
+    "Sandbox": 0.0713,
+    "Test": 0.7727,
+    "UAT": 0.0385
+   },
+   "requests": 103,
+   "split": "test",
+   "true_environment": "Test"
+  },
+  {
+   "authenticated_ratio": 0.12,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": null,
+   "edge_protected": false,
+   "env_headers": [
+    "x-environment=uat"
+   ],
+   "first_snapshot": 0,
+   "fqdn": "uat-fx.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [],
+   "recorded_text_model": {
+    "Dev": 0.0355,
+    "Prod": 0.0938,
+    "QA": 0.1125,
+    "Sandbox": 0.0117,
+    "Test": 0.0992,
+    "UAT": 0.6473
+   },
+   "requests": 4,
+   "split": "tune",
+   "true_environment": "UAT"
+  },
+  {
+   "authenticated_ratio": 0.37,
+   "bia": {
+    "ar": "M",
+    "cr": "L",
+    "ir": "L",
+    "mission_prevalence": "Minimal",
+    "well_being": "Minimal"
+   },
+   "cmdb_environment": "UAT",
+   "edge_protected": false,
+   "env_headers": [],
+   "first_snapshot": 0,
+   "fqdn": "uat-netbanking.eval.example",
+   "has_http": true,
+   "internet_facing": false,
+   "misleading_name": false,
+   "page_titles": [
+    "Netbanking UAT"
+   ],
+   "recorded_text_model": {
+    "Dev": 0.0966,
+    "Prod": 0.0743,
+    "QA": 0.0336,
+    "Sandbox": 0.1275,
+    "Test": 0.1005,
+    "UAT": 0.5675
+   },
+   "requests": 29,
+   "split": "test",
+   "true_environment": "UAT"
+  }
+ ],
+ "clusters": [
+  {
+   "asset": "dev-fx.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.39066",
+   "first_snapshot": 0,
+   "id": "c001",
+   "identifier": "CVE-2026-1001",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.48,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.88",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-loans.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.26026",
+   "first_snapshot": 0,
+   "id": "c002",
+   "identifier": "ADV-2026-002",
+   "in_kev": false,
+   "kind": "VENDOR_ADVISORY",
+   "observations": [
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "1.00",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.00776",
+   "first_snapshot": 0,
+   "id": "c003",
+   "identifier": "CVE-2026-1003",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.98,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.05",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "rewards.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.36061",
+   "first_snapshot": 0,
+   "id": "c004",
+   "identifier": "CVE-2026-1004",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.08",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "qa-netbanking.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00773",
+   "first_snapshot": 0,
+   "id": "c005",
+   "identifier": "CVE-2026-1005",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.91,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.91,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.13377",
+   "first_snapshot": 0,
+   "id": "c006",
+   "identifier": "CVE-2026-1006",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.88",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-loans.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.00001",
+   "first_snapshot": 0,
+   "id": "c007",
+   "identifier": "missing-content-security-policy",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.42,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.88",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.48821",
+   "first_snapshot": 0,
+   "id": "c008",
+   "identifier": "CVE-2026-1008",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.44,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.81",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "5.0",
+   "cvss_vector": "",
+   "epss": "0.23585",
+   "first_snapshot": 0,
+   "id": "c009",
+   "identifier": "permissive-spf",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.89",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "cards.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.95215",
+   "first_snapshot": 0,
+   "id": "c010",
+   "identifier": "CVE-2026-1010",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.46,
+     "has_evidence": true,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.56,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.77",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": true,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.00677",
+   "first_snapshot": 0,
+   "id": "c011",
+   "identifier": "ADV-2026-011",
+   "in_kev": false,
+   "kind": "VENDOR_ADVISORY",
+   "observations": [
+    {
+     "confidence": 0.46,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.44",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-rewards.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "",
+   "epss": "0.11923",
+   "first_snapshot": 0,
+   "id": "c012",
+   "identifier": "MAL-2026-0012",
+   "in_kev": false,
+   "kind": "MALICIOUS_PACKAGE",
+   "observations": [
+    {
+     "confidence": 0.46,
+     "has_evidence": true,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.75",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking-new.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.31628",
+   "first_snapshot": 4,
+   "id": "c013",
+   "identifier": "CVE-2026-1013",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.75",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-netbanking.eval.example",
+   "cvss_base": "8.0",
+   "cvss_vector": "",
+   "epss": "0.78671",
+   "first_snapshot": 0,
+   "id": "c014",
+   "identifier": "shadow-014",
+   "in_kev": false,
+   "kind": "SHADOW_API",
+   "observations": [
+    {
+     "confidence": 0.92,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.94,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "8.0",
+   "cvss_vector": "",
+   "epss": "0.03713",
+   "first_snapshot": 0,
+   "id": "c015",
+   "identifier": "shadow-015",
+   "in_kev": false,
+   "kind": "SHADOW_API",
+   "observations": [
+    {
+     "confidence": 0.93,
+     "has_evidence": false,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.71",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.28910",
+   "first_snapshot": 0,
+   "id": "c016",
+   "identifier": "ADV-2026-016",
+   "in_kev": false,
+   "kind": "VENDOR_ADVISORY",
+   "observations": [
+    {
+     "confidence": 0.63,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.71,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.31",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements2.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.04491",
+   "first_snapshot": 0,
+   "id": "c017",
+   "identifier": "CVE-2026-1017",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.90242",
+   "first_snapshot": 0,
+   "id": "c018",
+   "identifier": "CVE-2026-1018",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.77,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-rewards.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.08563",
+   "first_snapshot": 0,
+   "id": "c019",
+   "identifier": "CVE-2026-1019",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.79,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.96,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.96",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "",
+   "epss": "0.00312",
+   "first_snapshot": 0,
+   "id": "c020",
+   "identifier": "MAL-2026-0020",
+   "in_kev": false,
+   "kind": "MALICIOUS_PACKAGE",
+   "observations": [
+    {
+     "confidence": 0.47,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.78",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "4.0",
+   "cvss_vector": "",
+   "epss": "0.00174",
+   "first_snapshot": 0,
+   "id": "c021",
+   "identifier": "permissive-spf",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.48,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.49,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.90",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-fx.eval.example",
+   "cvss_base": "8.0",
+   "cvss_vector": "",
+   "epss": "0.82067",
+   "first_snapshot": 0,
+   "id": "c022",
+   "identifier": "shadow-022",
+   "in_kev": false,
+   "kind": "SHADOW_API",
+   "observations": [
+    {
+     "confidence": 0.76,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.77",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.28275",
+   "first_snapshot": 0,
+   "id": "c023",
+   "identifier": "CVE-2026-1023",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.76,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.85",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.37372",
+   "first_snapshot": 5,
+   "id": "c024",
+   "identifier": "CVE-2026-1024",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.81,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.9,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.54",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.35712",
+   "first_snapshot": 0,
+   "id": "c025",
+   "identifier": "CVE-2026-1025",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.05",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "cards.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.07100",
+   "first_snapshot": 0,
+   "id": "c026",
+   "identifier": "CVE-2026-1026",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.36,
+     "has_evidence": true,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.72,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.99870",
+   "first_snapshot": 0,
+   "id": "c027",
+   "identifier": "CVE-2026-1027",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.81,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "cards.eval.example",
+   "cvss_base": "5.0",
+   "cvss_vector": "",
+   "epss": "0.03353",
+   "first_snapshot": 7,
+   "id": "c028",
+   "identifier": "missing-dmarc",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.52,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "1.00",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-fx.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.05351",
+   "first_snapshot": 0,
+   "id": "c029",
+   "identifier": "CVE-2026-1029",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.68,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.08",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.94413",
+   "first_snapshot": 5,
+   "id": "c030",
+   "identifier": "CVE-2026-1030",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.76,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.91,
+     "has_evidence": false,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": true,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-netbanking.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.16831",
+   "first_snapshot": 0,
+   "id": "c031",
+   "identifier": "CVE-2026-1031",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.61,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.97,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.81",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.59405",
+   "first_snapshot": 0,
+   "id": "c032",
+   "identifier": "CVE-2026-1032",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.91",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.68702",
+   "first_snapshot": 0,
+   "id": "c033",
+   "identifier": "CVE-2026-1033",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.45,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.91",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.64543",
+   "first_snapshot": 0,
+   "id": "c034",
+   "identifier": "CVE-2026-1034",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.47,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.78,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.89",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-fx.eval.example",
+   "cvss_base": "5.0",
+   "cvss_vector": "",
+   "epss": "0.81570",
+   "first_snapshot": 0,
+   "id": "c035",
+   "identifier": "missing-content-security-policy",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.49,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.71,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.89,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.93",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "",
+   "epss": "0.00970",
+   "first_snapshot": 0,
+   "id": "c036",
+   "identifier": "MAL-2026-0036",
+   "in_kev": false,
+   "kind": "MALICIOUS_PACKAGE",
+   "observations": [
+    {
+     "confidence": 0.6,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "5.0",
+   "cvss_vector": "",
+   "epss": "0.58559",
+   "first_snapshot": 0,
+   "id": "c037",
+   "identifier": "missing-dmarc",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.51,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.87,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.82,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-fx.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.57400",
+   "first_snapshot": 3,
+   "id": "c038",
+   "identifier": "CVE-2026-1038",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.77,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.00",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-fx.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.92286",
+   "first_snapshot": 0,
+   "id": "c039",
+   "identifier": "CVE-2026-1039",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.48,
+     "has_evidence": true,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.21091",
+   "first_snapshot": 0,
+   "id": "c040",
+   "identifier": "CVE-2026-1040",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.91,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.6,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.24",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "sandbox-netbanking.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.31078",
+   "first_snapshot": 0,
+   "id": "c041",
+   "identifier": "CVE-2026-1041",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.84,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.85",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-fx.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00842",
+   "first_snapshot": 0,
+   "id": "c042",
+   "identifier": "CVE-2026-1042",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.67,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-fx.eval.example",
+   "cvss_base": "8.0",
+   "cvss_vector": "",
+   "epss": "0.00009",
+   "first_snapshot": 1,
+   "id": "c043",
+   "identifier": "shadow-043",
+   "in_kev": false,
+   "kind": "SHADOW_API",
+   "observations": [
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.71,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.89",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-loans.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.03950",
+   "first_snapshot": 1,
+   "id": "c044",
+   "identifier": "CVE-2026-1044",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.73,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.98,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.92",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-rewards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.71158",
+   "first_snapshot": 0,
+   "id": "c045",
+   "identifier": "CVE-2026-1045",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-fx.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.02034",
+   "first_snapshot": 0,
+   "id": "c046",
+   "identifier": "CVE-2026-1046",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.46,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.06",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-netbanking.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.21050",
+   "first_snapshot": 5,
+   "id": "c047",
+   "identifier": "CVE-2026-1047",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.78,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.27",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "test-cards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.91623",
+   "first_snapshot": 0,
+   "id": "c048",
+   "identifier": "CVE-2026-1048",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.73,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.98,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.70",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": true,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.62688",
+   "first_snapshot": 0,
+   "id": "c049",
+   "identifier": "CVE-2026-1049",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.53,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.81",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.21319",
+   "first_snapshot": 0,
+   "id": "c050",
+   "identifier": "CVE-2026-1050",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.49,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.79,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.33",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements2.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.04211",
+   "first_snapshot": 4,
+   "id": "c051",
+   "identifier": "CVE-2026-1051",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.93,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.34",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.28554",
+   "first_snapshot": 0,
+   "id": "c052",
+   "identifier": "CVE-2026-1052",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.79,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.87,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.27",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.18445",
+   "first_snapshot": 6,
+   "id": "c053",
+   "identifier": "CVE-2026-1053",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.93,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.78",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-fx.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.09576",
+   "first_snapshot": 0,
+   "id": "c054",
+   "identifier": "CVE-2026-1054",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.57,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.82",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-fx.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.16374",
+   "first_snapshot": 0,
+   "id": "c055",
+   "identifier": "CVE-2026-1055",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.69,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.76,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.01",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.36755",
+   "first_snapshot": 0,
+   "id": "c056",
+   "identifier": "exposed-sensitive-path",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.72,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.55",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.40836",
+   "first_snapshot": 0,
+   "id": "c057",
+   "identifier": "CVE-2026-1057",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.75,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.94,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.77",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-cards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.60119",
+   "first_snapshot": 0,
+   "id": "c058",
+   "identifier": "CVE-2026-1058",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.51263",
+   "first_snapshot": 7,
+   "id": "c059",
+   "identifier": "CVE-2026-1059",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.9,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.81",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00825",
+   "first_snapshot": 0,
+   "id": "c060",
+   "identifier": "CVE-2026-1060",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.77",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-netbanking.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.29485",
+   "first_snapshot": 0,
+   "id": "c061",
+   "identifier": "CVE-2026-1061",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.67,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.80",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking-new.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00805",
+   "first_snapshot": 0,
+   "id": "c062",
+   "identifier": "CVE-2026-1062",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.43,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.87,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.93,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.90",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-netbanking.eval.example",
+   "cvss_base": "4.0",
+   "cvss_vector": "",
+   "epss": "0.01409",
+   "first_snapshot": 5,
+   "id": "c063",
+   "identifier": "permissive-spf",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.45,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.83,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.96,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "1.00",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "",
+   "epss": "0.31412",
+   "first_snapshot": 0,
+   "id": "c064",
+   "identifier": "MAL-2026-0064",
+   "in_kev": false,
+   "kind": "MALICIOUS_PACKAGE",
+   "observations": [
+    {
+     "confidence": 0.81,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.99",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.01610",
+   "first_snapshot": 0,
+   "id": "c065",
+   "identifier": "CVE-2026-1065",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.33,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.54,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.81",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-fx.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.02654",
+   "first_snapshot": 0,
+   "id": "c066",
+   "identifier": "CVE-2026-1066",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.48,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.96,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.87",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.02000",
+   "first_snapshot": 0,
+   "id": "c067",
+   "identifier": "CVE-2026-1067",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.32,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.65,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.93",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-netbanking.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.02130",
+   "first_snapshot": 0,
+   "id": "c068",
+   "identifier": "CVE-2026-1068",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.91,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-fx.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.05999",
+   "first_snapshot": 0,
+   "id": "c069",
+   "identifier": "CVE-2026-1069",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.82,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-fx.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00029",
+   "first_snapshot": 0,
+   "id": "c070",
+   "identifier": "CVE-2026-1070",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.94",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking-new.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.89248",
+   "first_snapshot": 0,
+   "id": "c071",
+   "identifier": "CVE-2026-1071",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.66,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.23",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "sandbox-onboarding.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.00578",
+   "first_snapshot": 0,
+   "id": "c072",
+   "identifier": "CVE-2026-1072",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.81,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.99",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.21370",
+   "first_snapshot": 0,
+   "id": "c073",
+   "identifier": "missing-dmarc",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.92,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.82,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.84",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-loans.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.01434",
+   "first_snapshot": 0,
+   "id": "c074",
+   "identifier": "CVE-2026-1074",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.87,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.84,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.23",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.95582",
+   "first_snapshot": 0,
+   "id": "c075",
+   "identifier": "CVE-2026-1075",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.59,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.9,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-rewards.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.29762",
+   "first_snapshot": 0,
+   "id": "c076",
+   "identifier": "CVE-2026-1076",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.87,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.27",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.06330",
+   "first_snapshot": 0,
+   "id": "c077",
+   "identifier": "CVE-2026-1077",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.76,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.48,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.60",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "4.0",
+   "cvss_vector": "",
+   "epss": "0.82179",
+   "first_snapshot": 0,
+   "id": "c078",
+   "identifier": "missing-x-frame-options",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.7,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.92,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-rewards.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.50217",
+   "first_snapshot": 0,
+   "id": "c079",
+   "identifier": "CVE-2026-1079",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.94,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.79",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-netbanking.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.07187",
+   "first_snapshot": 0,
+   "id": "c080",
+   "identifier": "CVE-2026-1080",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.49,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.03",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "qa-loans.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.38288",
+   "first_snapshot": 0,
+   "id": "c081",
+   "identifier": "missing-x-frame-options",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.37,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.63,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.79",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "",
+   "epss": "0.00629",
+   "first_snapshot": 0,
+   "id": "c082",
+   "identifier": "MAL-2026-0082",
+   "in_kev": false,
+   "kind": "MALICIOUS_PACKAGE",
+   "observations": [
+    {
+     "confidence": 0.5,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.77,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.98",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.32741",
+   "first_snapshot": 0,
+   "id": "c083",
+   "identifier": "CVE-2026-1083",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.78,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.87",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.97933",
+   "first_snapshot": 0,
+   "id": "c084",
+   "identifier": "CVE-2026-1084",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.78",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.71075",
+   "first_snapshot": 0,
+   "id": "c085",
+   "identifier": "CVE-2026-1085",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.43,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.74,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.85",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.01449",
+   "first_snapshot": 0,
+   "id": "c086",
+   "identifier": "CVE-2026-1086",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.53,
+     "has_evidence": true,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.31302",
+   "first_snapshot": 2,
+   "id": "c087",
+   "identifier": "CVE-2026-1087",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.82,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.32",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-rewards.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.18679",
+   "first_snapshot": 0,
+   "id": "c088",
+   "identifier": "CVE-2026-1088",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.92,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.84,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.93,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.89",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-fx.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.56585",
+   "first_snapshot": 0,
+   "id": "c089",
+   "identifier": "CVE-2026-1089",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.67,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.96,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.81",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.00000",
+   "first_snapshot": 0,
+   "id": "c090",
+   "identifier": "CVE-2026-1090",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.82,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking-new.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.00017",
+   "first_snapshot": 0,
+   "id": "c091",
+   "identifier": "CVE-2026-1091",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.49,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.78,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.79",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements2.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.75711",
+   "first_snapshot": 0,
+   "id": "c092",
+   "identifier": "CVE-2026-1092",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.48,
+     "has_evidence": true,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.87,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.21",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements-v2.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.41164",
+   "first_snapshot": 0,
+   "id": "c093",
+   "identifier": "CVE-2026-1093",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.62,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.85",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-loans.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00173",
+   "first_snapshot": 0,
+   "id": "c094",
+   "identifier": "CVE-2026-1094",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.46,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.46,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.35",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "rewards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.19766",
+   "first_snapshot": 0,
+   "id": "c095",
+   "identifier": "CVE-2026-1095",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.27,
+     "has_evidence": true,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.98",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.64431",
+   "first_snapshot": 7,
+   "id": "c096",
+   "identifier": "CVE-2026-1096",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.44,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.19",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.50551",
+   "first_snapshot": 0,
+   "id": "c097",
+   "identifier": "missing-x-frame-options",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.48,
+     "has_evidence": true,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-loans.eval.example",
+   "cvss_base": "8.0",
+   "cvss_vector": "",
+   "epss": "0.02423",
+   "first_snapshot": 0,
+   "id": "c098",
+   "identifier": "shadow-098",
+   "in_kev": false,
+   "kind": "SHADOW_API",
+   "observations": [
+    {
+     "confidence": 0.39,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.72,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.55949",
+   "first_snapshot": 0,
+   "id": "c099",
+   "identifier": "CVE-2026-1099",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.45,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.04",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.02318",
+   "first_snapshot": 0,
+   "id": "c100",
+   "identifier": "CVE-2026-1100",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.87,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.77",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.05646",
+   "first_snapshot": 0,
+   "id": "c101",
+   "identifier": "CVE-2026-1101",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.52,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00390",
+   "first_snapshot": 0,
+   "id": "c102",
+   "identifier": "CVE-2026-1102",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.63,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.83,
+     "has_evidence": false,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.76,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.84",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "netbanking.eval.example",
+   "cvss_base": "10.0",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "epss": "0.57051",
+   "first_snapshot": 0,
+   "id": "c103",
+   "identifier": "CVE-2026-1103",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.63,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.87",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-fx.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00127",
+   "first_snapshot": 0,
+   "id": "c104",
+   "identifier": "CVE-2026-1104",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.92,
+     "has_evidence": false,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.57,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-fx.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.95638",
+   "first_snapshot": 0,
+   "id": "c105",
+   "identifier": "CVE-2026-1105",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.64,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.80",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00290",
+   "first_snapshot": 6,
+   "id": "c106",
+   "identifier": "CVE-2026-1106",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.63,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.79",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "uat-netbanking.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.00000",
+   "first_snapshot": 0,
+   "id": "c107",
+   "identifier": "CVE-2026-1107",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.83,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.71,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.87",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00000",
+   "first_snapshot": 0,
+   "id": "c108",
+   "identifier": "CVE-2026-1108",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.44,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.83,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.93",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking-new.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.04413",
+   "first_snapshot": 0,
+   "id": "c109",
+   "identifier": "CVE-2026-1109",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.48,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.85",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.01643",
+   "first_snapshot": 0,
+   "id": "c110",
+   "identifier": "CVE-2026-1110",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.74,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.31",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.00000",
+   "first_snapshot": 0,
+   "id": "c111",
+   "identifier": "CVE-2026-1111",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.68,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.96",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "netbanking.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.69032",
+   "first_snapshot": 0,
+   "id": "c112",
+   "identifier": "permissive-spf",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.98,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.83",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-netbanking.eval.example",
+   "cvss_base": "4.0",
+   "cvss_vector": "",
+   "epss": "0.99505",
+   "first_snapshot": 0,
+   "id": "c113",
+   "identifier": "missing-dmarc",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.88,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.98",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.01241",
+   "first_snapshot": 0,
+   "id": "c114",
+   "identifier": "CVE-2026-1114",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.99,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.25",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.90320",
+   "first_snapshot": 0,
+   "id": "c115",
+   "identifier": "CVE-2026-1115",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.97,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": true,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.84439",
+   "first_snapshot": 0,
+   "id": "c116",
+   "identifier": "CVE-2026-1116",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.69,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.80",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-loans.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.90989",
+   "first_snapshot": 6,
+   "id": "c117",
+   "identifier": "CVE-2026-1117",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.8,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.97",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-rewards.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.04491",
+   "first_snapshot": 0,
+   "id": "c118",
+   "identifier": "CVE-2026-1118",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.86,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.75,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.27",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "test-fx.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.97071",
+   "first_snapshot": 0,
+   "id": "c119",
+   "identifier": "CVE-2026-1119",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.57,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.87",
+   "split": "tune",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": true,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "7.8",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.31558",
+   "first_snapshot": 0,
+   "id": "c120",
+   "identifier": "CVE-2026-1120",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.89,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.84,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.88",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.96461",
+   "first_snapshot": 4,
+   "id": "c121",
+   "identifier": "CVE-2026-1121",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.53,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.71,
+     "has_evidence": true,
+     "source": "runtime"
+    },
+    {
+     "confidence": 0.79,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.95",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-netbanking.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.00777",
+   "first_snapshot": 0,
+   "id": "c122",
+   "identifier": "CVE-2026-1122",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.5,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-loans.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.92802",
+   "first_snapshot": 0,
+   "id": "c123",
+   "identifier": "CVE-2026-1123",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.85,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "1.00",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": true,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.07111",
+   "first_snapshot": 0,
+   "id": "c124",
+   "identifier": "CVE-2026-1124",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.55,
+     "has_evidence": false,
+     "source": "archive"
+    }
+   ],
+   "recorded_ai_applicability": "0.16",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-fx.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.00060",
+   "first_snapshot": 0,
+   "id": "c125",
+   "identifier": "ADV-2026-125",
+   "in_kev": false,
+   "kind": "VENDOR_ADVISORY",
+   "observations": [
+    {
+     "confidence": 1.0,
+     "has_evidence": true,
+     "source": "dependency-track"
+    }
+   ],
+   "recorded_ai_applicability": "0.79",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "dev-fx.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.35046",
+   "first_snapshot": 0,
+   "id": "c126",
+   "identifier": "CVE-2026-1126",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.96,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.32",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding-v2.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.07668",
+   "first_snapshot": 0,
+   "id": "c127",
+   "identifier": "missing-dmarc",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.85,
+     "has_evidence": false,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.92,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.76",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "onboarding.eval.example",
+   "cvss_base": "9.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.37364",
+   "first_snapshot": 0,
+   "id": "c128",
+   "identifier": "CVE-2026-1128",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.8,
+     "has_evidence": false,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.62,
+     "has_evidence": true,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.86",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-rewards.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+   "epss": "0.70977",
+   "first_snapshot": 0,
+   "id": "c129",
+   "identifier": "CVE-2026-1129",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.9,
+     "has_evidence": false,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.89",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-rewards.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.43943",
+   "first_snapshot": 0,
+   "id": "c130",
+   "identifier": "missing-dmarc",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.91,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.96",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements2.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.99726",
+   "first_snapshot": 6,
+   "id": "c131",
+   "identifier": "CVE-2026-1131",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.75,
+     "has_evidence": false,
+     "source": "fingerprint"
+    }
+   ],
+   "recorded_ai_applicability": "0.77",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "loans-new.eval.example",
+   "cvss_base": "5.0",
+   "cvss_vector": "",
+   "epss": "0.14089",
+   "first_snapshot": 0,
+   "id": "c132",
+   "identifier": "missing-content-security-policy",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.52,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.95,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "0.85",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-fx.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.28880",
+   "first_snapshot": 0,
+   "id": "c133",
+   "identifier": "CVE-2026-1133",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.89,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.79",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "qa-rewards.eval.example",
+   "cvss_base": "9.0",
+   "cvss_vector": "",
+   "epss": "0.29361",
+   "first_snapshot": 0,
+   "id": "c134",
+   "identifier": "permissive-spf",
+   "in_kev": false,
+   "kind": "MISCONFIG",
+   "observations": [
+    {
+     "confidence": 0.4,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.5,
+     "has_evidence": false,
+     "source": "fingerprint"
+    },
+    {
+     "confidence": 0.89,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.84",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "payments.eval.example",
+   "cvss_base": "8.8",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "epss": "0.55110",
+   "first_snapshot": 0,
+   "id": "c135",
+   "identifier": "CVE-2026-1135",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.81,
+     "has_evidence": true,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.00",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": false,
+    "kev": false,
+    "reachable": true,
+    "vex": "not_affected"
+   }
+  },
+  {
+   "asset": "netbanking.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.02826",
+   "first_snapshot": 0,
+   "id": "c136",
+   "identifier": "CVE-2026-1136",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.79,
+     "has_evidence": false,
+     "source": "runtime"
+    }
+   ],
+   "recorded_ai_applicability": "0.97",
+   "split": "test",
+   "truth": {
+    "actionable": true,
+    "applicable": true,
+    "kev": false,
+    "reachable": true,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-rewards.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.43857",
+   "first_snapshot": 0,
+   "id": "c137",
+   "identifier": "CVE-2026-1137",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.97,
+     "has_evidence": true,
+     "source": "sbom"
+    },
+    {
+     "confidence": 0.91,
+     "has_evidence": true,
+     "source": "trivy"
+    }
+   ],
+   "recorded_ai_applicability": "1.00",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "test-rewards.eval.example",
+   "cvss_base": "3.3",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+   "epss": "0.95313",
+   "first_snapshot": 0,
+   "id": "c138",
+   "identifier": "CVE-2026-1138",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.36,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.93,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.47",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "statements2.eval.example",
+   "cvss_base": "6.5",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+   "epss": "0.93203",
+   "first_snapshot": 0,
+   "id": "c139",
+   "identifier": "CVE-2026-1139",
+   "in_kev": true,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.97,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.96",
+   "split": "test",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": true,
+    "reachable": false,
+    "vex": null
+   }
+  },
+  {
+   "asset": "sandbox-rewards.eval.example",
+   "cvss_base": "4.2",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+   "epss": "0.02804",
+   "first_snapshot": 0,
+   "id": "c140",
+   "identifier": "CVE-2026-1140",
+   "in_kev": false,
+   "kind": "CVE",
+   "observations": [
+    {
+     "confidence": 0.35,
+     "has_evidence": false,
+     "source": "archive"
+    },
+    {
+     "confidence": 0.9,
+     "has_evidence": true,
+     "source": "dependency-track"
+    },
+    {
+     "confidence": 0.89,
+     "has_evidence": true,
+     "source": "sbom"
+    }
+   ],
+   "recorded_ai_applicability": "0.98",
+   "split": "tune",
+   "truth": {
+    "actionable": false,
+    "applicable": true,
+    "kev": false,
+    "reachable": false,
+    "vex": null
+   }
+  }
+ ],
+ "injected_changes": [
+  {
+   "injected_at": "2026-11-04T19:00:00+00:00",
+   "kind": "finding",
+   "name": "shadow-043 on uat-fx.eval.example",
+   "ref": "c043",
+   "snapshot": 1,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-08T20:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1044 on qa-loans.eval.example",
+   "ref": "c044",
+   "snapshot": 1,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-14T00:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1087 on onboarding.eval.example",
+   "ref": "c087",
+   "snapshot": 2,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-11-11T00:00:00+00:00",
+   "kind": "lead",
+   "name": "lead-03 mentions fx.eval.example",
+   "ref": "lead-03",
+   "snapshot": 2,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-22T03:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1038 on sandbox-fx.eval.example",
+   "ref": "c038",
+   "snapshot": 3,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-17T18:00:00+00:00",
+   "kind": "lead",
+   "name": "lead-01 mentions cards.eval.example",
+   "ref": "lead-01",
+   "snapshot": 3,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-21T13:00:00+00:00",
+   "kind": "subdomain",
+   "name": "new4-fx.eval.example",
+   "ref": "new4-fx.eval.example",
+   "snapshot": 3,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-29T08:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1013 on netbanking-new.eval.example",
+   "ref": "c013",
+   "snapshot": 4,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-29T06:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1051 on statements2.eval.example",
+   "ref": "c051",
+   "snapshot": 4,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-11-24T02:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1121 on loans-new.eval.example",
+   "ref": "c121",
+   "snapshot": 4,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-26T08:00:00+00:00",
+   "kind": "lead",
+   "name": "lead-02 mentions fx.eval.example",
+   "ref": "lead-02",
+   "snapshot": 4,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-06T07:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1024 on statements.eval.example",
+   "ref": "c024",
+   "snapshot": 5,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-01T15:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1030 on loans.eval.example",
+   "ref": "c030",
+   "snapshot": 5,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-02T00:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1047 on sandbox-netbanking.eval.example",
+   "ref": "c047",
+   "snapshot": 5,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-03T16:00:00+00:00",
+   "kind": "finding",
+   "name": "permissive-spf on sandbox-netbanking.eval.example",
+   "ref": "c063",
+   "snapshot": 5,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-11-30T17:00:00+00:00",
+   "kind": "subdomain",
+   "name": "new1-netbanking.eval.example",
+   "ref": "new1-netbanking.eval.example",
+   "snapshot": 5,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-12T21:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1053 on onboarding-v2.eval.example",
+   "ref": "c053",
+   "snapshot": 6,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-12-10T21:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1106 on sandbox-payments.eval.example",
+   "ref": "c106",
+   "snapshot": 6,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-10T16:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1117 on test-loans.eval.example",
+   "ref": "c117",
+   "snapshot": 6,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-12-12T07:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1131 on statements2.eval.example",
+   "ref": "c131",
+   "snapshot": 6,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-12-17T11:00:00+00:00",
+   "kind": "finding",
+   "name": "missing-dmarc on cards.eval.example",
+   "ref": "c028",
+   "snapshot": 7,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-16T11:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1059 on loans-new.eval.example",
+   "ref": "c059",
+   "snapshot": 7,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-12-17T14:00:00+00:00",
+   "kind": "cve",
+   "name": "CVE-2026-1096 on statements.eval.example",
+   "ref": "c096",
+   "snapshot": 7,
+   "split": "test"
+  },
+  {
+   "injected_at": "2026-12-16T20:00:00+00:00",
+   "kind": "subdomain",
+   "name": "new2-rewards.eval.example",
+   "ref": "new2-rewards.eval.example",
+   "snapshot": 7,
+   "split": "tune"
+  },
+  {
+   "injected_at": "2026-12-14T11:00:00+00:00",
+   "kind": "subdomain",
+   "name": "new3-rewards.eval.example",
+   "ref": "new3-rewards.eval.example",
+   "snapshot": 7,
+   "split": "tune"
+  }
+ ],
+ "labels": "ground truth is a stated expert rule over latent variables, not analyst judgement",
+ "llm_mode": "replay",
+ "seed": 20261220,
+ "snapshots": [
+  {
+   "at": "2026-11-02T00:00:00+00:00",
+   "index": 0
+  },
+  {
+   "at": "2026-11-09T00:00:00+00:00",
+   "index": 1
+  },
+  {
+   "at": "2026-11-16T00:00:00+00:00",
+   "index": 2
+  },
+  {
+   "at": "2026-11-23T00:00:00+00:00",
+   "index": 3
+  },
+  {
+   "at": "2026-11-30T00:00:00+00:00",
+   "index": 4
+  },
+  {
+   "at": "2026-12-07T00:00:00+00:00",
+   "index": 5
+  },
+  {
+   "at": "2026-12-14T00:00:00+00:00",
+   "index": 6
+  },
+  {
+   "at": "2026-12-21T00:00:00+00:00",
+   "index": 7
+  }
+ ],
+ "trust_links": [
+  {
+   "confidence": "0.90",
+   "dst": "netbanking.eval.example",
+   "evidence": "documented service dependency",
+   "kind": "service-call",
+   "src": "cards.eval.example"
+  },
+  {
+   "confidence": "0.60",
+   "dst": "test-fx.eval.example",
+   "evidence": "non-production host shares a production credential",
+   "kind": "shared-credentials",
+   "src": "dev-fx.eval.example"
+  },
+  {
+   "confidence": "0.60",
+   "dst": "payments.eval.example",
+   "evidence": "non-production host shares a production credential",
+   "kind": "shared-credentials",
+   "src": "loans-new.eval.example"
+  },
+  {
+   "confidence": "0.60",
+   "dst": "statements.eval.example",
+   "evidence": "non-production host shares a production credential",
+   "kind": "shared-credentials",
+   "src": "onboarding-v2.eval.example"
+  },
+  {
+   "confidence": "0.90",
+   "dst": "payments.eval.example",
+   "evidence": "documented service dependency",
+   "kind": "service-call",
+   "src": "statements.eval.example"
+  },
+  {
+   "confidence": "0.50",
+   "dst": "test-fx.eval.example",
+   "evidence": "non-production host shares a production credential",
+   "kind": "shared-credentials",
+   "src": "uat-fx.eval.example"
+  }
+ ],
+ "version": "eval-1.0.0"
+}

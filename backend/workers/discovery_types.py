@@ -35,6 +35,12 @@ class DiscoveryRequest(_Frozen):
         return tuple(normalise_hostname(d) for d in value)
 
 
+class DiffRequest(_Frozen):
+    run: RunRef
+    failed_steps: tuple[str, ...] = ()
+    """Steps that failed in this run; their entities are left out of the diff."""
+
+
 class RunRef(_Frozen):
     run_id: str
     policy_hash: str
@@ -66,3 +72,6 @@ class DiscoverySummary(_Frozen):
     status: str
     steps: tuple[StepResult, ...]
     errors: tuple[str, ...] = ()
+
+
+DiffRequest.model_rebuild()

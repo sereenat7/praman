@@ -5,6 +5,11 @@ Organized by sequential build phases (no calendar dates or timeframes).
 
 ## [Unreleased]
 
+### Environment Verification — 2026-12-20
+- **Verified locally:** backend unit suite `559 passed`; strict backend lint, formatting and mypy checks pass; frontend ESLint, TypeScript and production Next.js build pass; deterministic evaluation report generation succeeds.
+- **Blocked locally:** Docker is unavailable in the current environment, so Docker Compose, live Postgres/Neo4j/Temporal/Dependency-Track services, the Mode A discovery run, live integration tests, Playwright E2E tests and end-to-end API/UI verification remain pending a colleague environment with Docker.
+- **Frontend tooling:** Corepack supplies `pnpm 10.18.3`; the frontend package now declares that package-manager version.
+
 ### Architecture & Documentation Baseline
 - **Added:** Complete specification set (`CLAUDE.md`, `docs/prd.md`, `docs/architecture.md`, `docs/phases.md`, `docs/testing-and-verification.md`).
 - **Locked In:** 6-layer Dual-Mode architecture with unified `TARGET_POLICY` (`au.bank.in` passive-only in both Mode A and Mode B), Temporal orchestration, BBOT `-rf passive`, T2.2 (`Semgrep` + `mitmproxy2swagger` + `openapi-diff` + Pixie/Hubble), T3.1 (`wappalyzergo`/`retire.js` + `syft`/`cdxgen` + `coroot`/`osquery` + `cloudlist`), 3-tier Hybrid Environment Classifier (Snorkel -> GLiClass/SetFit -> Private-VPC LLM), OWASP Dependency-Track v5.1+, Neo4j + PostgreSQL, and Next.js + Sigma.js WebGL UI.
@@ -79,7 +84,7 @@ Organized by sequential build phases (no calendar dates or timeframes).
   - `sim/services/webhook_sink` is the SIEM/Jira/ServiceNow receiver behind `SIEM_WEBHOOK_URL`.
   - `sim/oidc/config.json` configures mock-oauth2-server 8.1.0 with `admin`/`analyst`/`auditor` role claims.
 - **Added `sim/docker-compose.sim.yml`:** `labbank-sim` network 172.29.0.0/16 (matches the `labbank-simulation` scope), static IPs matching the CMDB, `mock-oidc` and `sim-webhook` also attached to `praman-core`.
-- **Design note:** the labbank containers serve plain HTTP on port 80, while the OpenAPI `servers` entries say `https://`. Phase 4 lab scanning targets `http://`. TLS termination for the lab can be added with the Phase 6 hardening.
+- **Design note:** the labbank containers serve plain HTTP on port 80, while the OpenAPI `servers` entries say `https://`. Phase 4 lab scanning targets `http://`. TLS termination for the lab can be added with the Phase 8 hardening.
 
 #### Phase 2 local verification (passed on developer machine, no Docker daemon)
 - `ruff check` / `ruff format --check` on `backend/` and `sim/`: clean
@@ -113,7 +118,7 @@ Organized by sequential build phases (no calendar dates or timeframes).
   - mock-oidc issues JWTs with `roles: ["analyst"]` and `aud: praman`.
   - The webhook sink records and echoes payloads.
   - All 6 Mode A adapters report healthy via `adapter_runtime`, including a live OIDC discovery fetch.
-- **Note for Phase 6:** mock-oauth2-server derives `issuer` from the request Host (`http://127.0.0.1:8090/labbank` from the host, `http://mock-oidc:8080/labbank` inside Docker). JWT issuer validation must use the URL the token was obtained through.
+- **Note for Phase 8 (API RBAC):** mock-oauth2-server derives `issuer` from the request Host (`http://127.0.0.1:8090/labbank` from the host, `http://mock-oidc:8080/labbank` inside Docker). JWT issuer validation must use the URL the token was obtained through.
 
 ### Risk Scoring Specification v0.2 (proposed, awaiting risk-committee sign-off)
 - **Added `docs/Risk Scoring.md` (v0.2):** Composite score built only from published methods:
@@ -129,7 +134,7 @@ Organized by sequential build phases (no calendar dates or timeframes).
 - **Added `docs/adr/0001-composite-risk-score.md`:** Decision record with alternatives considered and open questions for the committee (a financial-harm dimension in Human Impact; whether Public PoC counts as Active for internet-facing prod).
 - **Linked** from `docs/Prd.md` T5.1 and `docs/Testing And Verification.md`.
 - **Pending:**
-  - Phase 5 schema migration for the score inputs and attack path.
+  - Score-record schema migration for the score inputs and attack path (now Phase 6, per v0.3).
   - A versioned rules file.
   - Bayesian-network inference over Neo4j.
   - The bank's BIA (Mission and Safety impact per asset).
@@ -178,13 +183,67 @@ Organized by sequential build phases (no calendar dates or timeframes).
   - the archive-client host guard;
   - the workflow tests in Temporal's time-skipping test server.
 
+### AU Bank Roadmap Delta: Documentation (Workstreams A–H + Guardrails)
+- **Docs made outcome-driven:** `docs/Phases.md` no longer lists files to create. Each phase now states capabilities, contracts, acceptance criteria and tests, under shared architectural boundaries. Phases 4–8 absorb Workstreams A–H (map at the end of `Phases.md`).
+- **`docs/Prd.md`:**
+  - New requirements: T1.4 passive misconfigurations, T3.4 Trivy backports/IaC, T4.3 malicious packages and licenses, T4.4 vendor advisories, T5.3 dedup and remediation, T6.4 roadmap views, T7 threat intel and lawful leak monitoring, T8 evaluation harness.
+  - T5.1 replaced with SSVC + Expected Risk.
+  - Guardrails G1–G7, new edge cases, and AC-7 to AC-13.
+- **`docs/Risk Scoring.md` v0.3 + `docs/adr/0003-ssvc-cisa-and-expected-risk.md`:**
+  - The CISA SSVC tree (CERT/CC `cisa_coordinator_2_0_3`, all 36 cells, checked against the CERT/CC CSV) and `R = 100 × P_threat × P_reach × (CVSS-BE/10) × B_blast`.
+  - Exact `NUMERIC` storage; display as rounded integer plus raw value.
+  - The LLM factor never changes the tier and is flagged.
+  - Leads never score.
+  - ADR 0001 (v0.2, never implemented) is marked superseded. No code or schema existed for it, so nothing built breaks.
+- **`docs/Architecture.md`:**
+  - New feeds (BIA, vendor register, threat intel, ransomware claims, code leaks, malicious packages, vendor advisories, Trivy, GuardDog, risk rules).
+  - Additive PostgreSQL contract: findings, score records, remediation, leads, vendors, advisories, status events, evaluation runs.
+  - Deterministic dedup contract: canonical keys, tie-break order, `ON CONFLICT` merge, `duplicate_rate`. Snapshot tables stay non-deletable.
+  - Neo4j `:Advisory`, `:Lead` and `:TRUSTS` additions; new endpoints; policy-gate rules for every new tool.
+- **New `docs/Evaluation.md`:** baseline vs. platform benchmark covering dataset, splits, the eight metrics and the KEV guard.
+- **Updated** `docs/Testing And Verification.md`, `docs/Design.md` (SSVC-tier colours, badges, Leads / Vendor Advisories / Evaluation Benchmark views) and `Claude.md` (additive stack entries, hard nevers 6–7, corrected doc list).
+- **Environment constraints at inspection:** Docker and PostgreSQL, Neo4j, Temporal and simulation services are available locally. Trivy, GuardDog, TruffleHog and Go (for `gocsaf/csaf`) are missing on the host. The scanner image now installs pinned Trivy and GuardDog versions; its build is separately verified below. OpenCTI and a private LLM runtime are not part of the Compose stack. Dependency-Track is defined in Compose but is not currently running. Keep live integrations pending until their locked-in services/tools are available; do not substitute other technologies.
+
+### Phase 4: Environment Classification & Vulnerability Intelligence — Code Complete
+- **Workflow:** registered `vulnerability.scan` in `DiscoveryWorkflow` after API inventory. The activity consumes dual-mode CMDB, SBOM and traffic feeds; executes Trivy SBOM/image/config scans, OSSF matching, optional GuardDog, Dependency-Track BOM sync and license-policy application; classifies environments; runs bounded Private-VPC CVE applicability and remediation requests; reconciles backports; deterministically deduplicates; and persists results.
+- **Persistence:** migration `0003_phase4_findings` creates findings, remediation guidance, verified feedback and automated environment-classification tables. Phase 4 tables are append-only, unique per run/key, and retry-safe. Database fields preserve CVSS, EPSS, applicability, confidence, evidence, versions and duplicate counts.
+- **Cached-only extraction:** Phase 5's passive misconfiguration parser is included in the Phase 4 pipeline. It reads cached HTTP/DNS DTOs only and never requests `/.git`, `/.env` or any target.
+- **Simulation fixtures:** added an OSV malicious-package record, a KEV entry, an SPDX copyleft policy and a clearly named synthetic SBOM component. Added pinned Trivy 0.76.2 (official SHA-256 verified) and GuardDog 3.2.0 to the scanner image; the worker Compose service mounts the policy/fixture trees and accepts integration settings from `infra/.env`.
+- **Local verification:** `pytest tests/unit` passes **378 tests**; `ruff check .`, `ruff format --check .` and strict `mypy app workers adapters db intel ml vuln tests` pass. The Phase 4 migration was applied to the local PostgreSQL database and the Neo4j schema bootstrap completed. Schema migration parity and append-only trigger coverage are included.
+- **Live verification pending:** Dependency-Track is not running locally, its API key is unset, the host lacks Trivy/GuardDog (the scanner image is the intended runtime), and no private LLM runtime is configured. The full scanner image build first failed after repeated DNS failures downloading `nvidia-nccl-cu13`; its cached retry then failed extracting scikit-learn because the Docker host ran out of disk space (3.1 GiB available, filesystem 99% used). The Go-tools image stage now builds for arm64, verifies the arm64 Cloudlist release checksum, runs Cloudlist, and successfully executes Wappalyzer offline against a synthetic capture. Free Docker disk space, build the full scanner image, provide a Dependency-Track API key and private `LLM_BASE_URL`, then run `make discover-lab` and verify persisted findings/classifications against the simulation. No live Phase 4 result is claimed until these checks pass.
+
+### Phase 5: Exposure, Threat & Third-Party Intelligence — Code and Unit-Verified
+- **Adapters and workflow:** Added Mode A fixtures and Mode B adapters for OpenCTI GraphQL/STIX, TAXII 2.1 collection objects, public ransomware feeds, TruffleHog public Git repositories (`--no-verification`), CSAF provider downloads, RSS/Atom and JSON status-page incidents. Registered `intelligence.collect` after vulnerability analysis in the Temporal workflow.
+- **Policy and safety:** Python feed requests require HTTPS, exact-host allowlisting, per-request policy audit, and disallow redirects. Direct requests to `au.bank.in` are denied even if the host is mistakenly allow-listed. Leads are redacted and start as `LEAD_UNCORROBORATED`; raw TruffleHog output and secret values are not persisted.
+- **Persistence and graph:** Migration `0004_phase5_intelligence` adds append-only lead/advisory snapshots and status-event tables. PostgreSQL persistence is retry-safe; analyst-only status transitions append history. Neo4j stores vendors/advisories and links advisories to already-discovered technology nodes by exact product/version name.
+- **Cached misconfiguration:** SPF/DMARC absence findings rely only on existing cached DNS records; the extractor performs no network requests.
+- **Local verification:** `pytest tests/unit` passes **407 tests**; `ruff check .`, `ruff format --check .`, and `mypy app workers adapters` pass.
+- **Pending live verification and known boundary:** The Phase 5 PostgreSQL migration applied successfully to the local database and the Neo4j schema bootstrap succeeded; data projection and the Temporal Mode A workflow have not been exercised end to end. The scanner worker image is not built, `trufflehog` and `csaf_downloader` are unavailable on the host, Dependency-Track is stopped, and OpenCTI/private LLM services are not configured. Live OpenCTI/TAXII/ransomware feeds and genuine CSAF signature verification remain unverified. The `csaf_downloader` is gated at its provider URL and uses `--trusted_only`, but its subsequent provider-metadata requests are not individually audited by the Python gate; constrain and verify scanner egress before enabling Mode B CSAF. Full CSAF 2.1 schema conformance remains unverified. Authenticated API endpoints and dashboard views remain Phase 8.
+
 ### Phase Status Tracker
 - **Phase 1 (Foundation & Policy Gate):** Complete. Static checks, 135 unit tests and 6 live integration tests pass. Only the BBOT allowlist reconciliation remains, deferred to Phase 3.
 - **Phase 2 (Dual-Mode Adapters & Sim):** Complete for Mode A. 247 unit tests pass and the sim stack is verified live. Mode B payload shapes still need confirming against the bank's systems before cutover.
 - **Phase 3 (L1 Discovery & L2 Tech/API):** Code complete; static checks and 366 unit tests pass. The live run (scanner image build, `make discover-lab`, integration test, BBOT reconciliation) is pending; see below.
-- **Phase 4 (Hybrid Env Classifier & L3 Vuln/AI):** Pending implementation
-- **Phase 5 (L4 Graph Paths, Risk & Diffs):** Pending implementation
-- **Phase 6 (L5 FastAPI, Next.js + Sigma.js & Hardening):** Pending implementation
+- **Phase 4 (Env Classifier & Vulnerability Intelligence, incl. Workstreams C, D-Trivy):** Code complete and unit/static-verified; local PostgreSQL migration and Neo4j bootstrap pass. Live Dependency-Track, scanner-image and private-LLM execution pending.
+- **Phase 5 (Exposure, Threat & Third-Party Intelligence, Workstreams B, D-extractor, E):** Code and unit-verified; live service/tool verification pending, with the CSAF egress restriction noted above.
+- **Phase 6 (Graph Paths, SSVC Risk, Dedup, Remediation & Diffs, Workstreams A, F):** Complete and verified live in Mode A (see "Phases 6-8" below). Dependency-Track fixed-version data and a stronger path-narrator model remain pending.
+- **Phase 7 (Evaluation Harness, Workstream G):** Complete (see "Phases 6-8" below).
+- **Phase 8 (FastAPI, Next.js + Sigma.js & Hardening, Workstream H):** Complete for Mode A, verified in a real browser (see "Phases 6-8" below). Enterprise single sign-on is unverified.
+
+### Phases 6-8: risk engine, benchmark, API and dashboard (branch `risk-eval-dashboard`)
+- **Phase 6:** `backend/risk/` (versioned, hashed `infra/risk_rules.yml`; CISA SSVC; CVSS-BE through the `cvss` library; exact Expected Risk in `Decimal`; Bayesian attack graph with exact inference), `backend/snapshots/` (diff, SIEM/Jira/ServiceNow webhooks behind a new audited gate check), BIA and trust-link feed (`sim/bia/bia.json`), migration 0005 (`score_records`, `bia_snapshots`, `vex_events`, `finding_status_events`, `webhook_deliveries`, all append-only), `risk.score` and `snapshots.diff` activities, trust links and attack-path reads in Neo4j, a path narrator with a deterministic fallback.
+- **Phase 7:** seeded dataset generator with `--check`, `backend/evaluation/`, migration 0006, `make eval`. Result on the test split (71 issues, 19 truly actionable): platform precision 0.45 vs 0.28, false positives down 61%, duplicate rate 0% vs 39%, better calibration, and no KEV-listed actionable finding missed; platform recall is lower (0.53 vs 0.63), and the two systems tie on environment accuracy. Labels are a stated rule, not analyst judgement.
+- **Phase 8:** FastAPI gateway (`backend/app/`, OIDC bearer validation, RBAC, audit, CSV export) and the Next.js dashboard (`frontend/`): Executive Overview, six inventories, Sigma.js 3 WebGL graph with evidence drawer and highlighted shortest attack path, leads, vendor advisories, diffs, evaluation benchmark, audit ledger.
+- **Verified live (2026-12-20):** a full `make discover-lab` run completes all 8 steps; 23 live integration tests pass (real tokens from the mock OIDC server, Postgres, Neo4j, Temporal, throwaway-database migrations); 9 Playwright tests pass in Chromium including the WebGL graph; 560+ backend and 49 frontend unit tests pass; ruff, mypy, eslint, tsc and the production build are clean.
+- **Bugs found by the live runs and fixed:** the weak local LLM overrode the inventory's own environment (no asset counted as Prod); the classifier's top-two could repeat one label; a failed step made the diff report every finding as REMOVED, and a partial run could be a diff baseline; WAF request ids (UUIDs) appeared in evidence and are now shortened; Neo4j `shortestPath` failed when the target was itself an entry asset; `uvicorn` was not a declared dependency; Sigma touched WebGL during server rendering; the destructive migration tests were pointed at the live database (they now use a throwaway one).
+- **Known limits, pending a full environment:** Dependency-Track (so no CVE findings come from the simulated SBOMs and the CVE judge runs only on synthetic input); GuardDog over a real network; the enterprise SSO flow against a real identity provider; the benchmark's AI answers are recorded, not live; the 1.5B local model is a stand-in and often answers "unknown" or breaks the output format; OpenCTI and live ransomware feeds.
+- **Environment notes:** OrbStack data lives on the external SSD (a drop kills Docker); the Mac has 8 GB of RAM, so running the LLM, Docker and Node tooling together can stop OrbStack's engine; the worker runs a thin overlay on `praman/scanner:0.4.0` (the canonical build is `infra/scanner/Dockerfile`, which was also fixed).
+
+### Live verification, 2026-12-20 (OrbStack, arm64, scanner image + Mode A simulation)
+- **Verified live:** `make discover-lab` completes (all 7 steps `ok`, no errors): 8 hosts, 67 technology detections, exactly 2 `SHADOW_API`, 15 findings with 15 remediation drafts (29 across two runs written by the private LLM, 1 rule fallback), 10 environment classifications, 2 threat leads, 3 vendor advisories. Integration tests pass (Temporal, Neo4j schema, Phase 3 lab discovery end to end); migrations 0001-0004 round-trip on a throwaway database; audit/immutability triggers hold. No finding was suppressed or VEX-changed by the LLM (`vex_state` empty).
+- **Bugs found only by the live run, fixed:** (1) Dockerfile: global `ARG`s were empty inside the `go-tools` stage; TruffleHog now installs from its checksum-verified release binary (its `go.mod` has `replace` directives) and `csaf_downloader` builds from the pinned commit (no tagged release). (2) `trivy config` does not accept `--scanners`. (3) GuardDog could not write its package lists as the non-root worker user. (4) One package GuardDog could not fetch failed the whole vulnerability scan; failures are now per-package and reported as `guarddog_failed=N`. Regression tests added.
+- **Private LLM (Mode A):** Ollama service in `sim/docker-compose.sim.yml` (internal network only, pinned `0.40.24`) serving `praman-judge` built from `qwen2.5:1.5b-instruct` (`infra/ollama/Modelfile`, `make llm-up llm-pull`). `num_thread 4` is required: the default 8 threads ran at 0.3 tok/s on the 8-core VM, 4 threads at about 22 tok/s. The client validates and retries; a 1.5B model sometimes returns out-of-range probabilities and the pipeline falls back safely. Public LLM hosts (for example Groq) remain refused by design (CLAUDE.md hard never 2).
+- **Still pending a full environment:** Dependency-Track (not running; the local run used `DTRACK_SYNC_ENABLED=false`), GuardDog over the network (local run used `GUARDDOG_ENABLED=false` because package downloads were too slow; the binary was verified separately), CVE findings from the simulated SBOMs (none were produced without Dependency-Track, so the CVE judge was only exercised on a synthetic finding), OpenCTI and live ransomware/CSAF feeds, a larger LLM for judge quality, the packet-capture passive guarantee, and Playwright (Phase 8).
 
 ### Pending Colleague Environment Verification
 #### Phase 1: checks 1-6 verified live (see "Live Docker Verification"); check 7 remains for Phase 3

@@ -52,6 +52,8 @@ class Tool(StrEnum):
     URLSCAN = "urlscan"
     NUCLEI = "nuclei"
     HTTP_FETCH = "http_fetch"
+    INTEL_FEED = "intel_feed"
+    WEBHOOK = "webhook"
     """praman sends its own HTTP request to the target (lab fingerprinting only)."""
 
 
@@ -83,6 +85,8 @@ class ViolationCode(StrEnum):
     DEADLY_MODULES = "DEADLY_MODULES"
     UNKNOWN_OPTION = "UNKNOWN_OPTION"
     OUTSIDE_AUTHORIZED_WINDOW = "OUTSIDE_AUTHORIZED_WINDOW"
+    INTEL_SOURCE_NOT_ALLOWED = "INTEL_SOURCE_NOT_ALLOWED"
+    WEBHOOK_NOT_ALLOWED = "WEBHOOK_NOT_ALLOWED"
 
 
 class PolicyConfigurationError(Exception):
@@ -856,6 +860,91 @@ class PolicyGate:
         """praman requesting a URL itself. Targets may be hostnames or full URLs."""
         return self._check_active(Tool.HTTP_FETCH, targets, at=at)
 
+    def check_intel_feed(
+        self, url: str, *, allowed_hosts: Iterable[str], method: str = "GET"
+    ) -> PolicyDecision:
+        """Allow read-only HTTPS requests only to explicitly configured feed hosts."""
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        allowed = {value.strip().lower().rstrip(".") for value in allowed_hosts if value.strip()}
+        safe_resource = f"{host}{parsed.path}"
+        try:
+            port = parsed.port
+        except ValueError:
+            port = -1
+        reason = None
+        if (
+            parsed.scheme != "https"
+            or not host
+            or parsed.username is not None
+            or parsed.password is not None
+            or port not in (None, 443)
+        ):
+            reason = "intelligence sources require credential-free HTTPS on the standard port"
+        elif host == "au.bank.in" or host.endswith(".au.bank.in"):
+            reason = "direct requests to the passive-only bank scope are forbidden"
+        elif host not in allowed:
+            reason = f"intelligence source host {host!r} is not allow-listed"
+        elif method.upper() not in {"GET", "POST"}:
+            reason = "intelligence feed method is not read-only"
+        if reason is not None:
+            raise PolicyViolationError(
+                ViolationCode.INTEL_SOURCE_NOT_ALLOWED,
+                reason,
+                tool=Tool.INTEL_FEED,
+                targets=(safe_resource,),
+            )
+        return PolicyDecision(
+            tool=Tool.INTEL_FEED,
+            targets=(safe_resource,),
+            scopes=(),
+            passive_enforced=True,
+            policy_hash=self.policy_hash,
+        )
+
+    def check_webhook(
+        self, url: str, *, allowed_hosts: Iterable[str], lab_hosts: Iterable[str] = ()
+    ) -> PolicyDecision:
+        """Allow a POST only to a configured SIEM/Jira/ServiceNow host.
+
+        HTTPS on the standard port is required, except for the named Mode A simulation sink
+        which is reachable only over the internal lab network. The bank domain is never a
+        webhook target and URLs may not carry credentials.
+        """
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        allowed = {value.strip().lower().rstrip(".") for value in allowed_hosts if value.strip()}
+        lab = {value.strip().lower().rstrip(".") for value in lab_hosts if value.strip()}
+        try:
+            port = parsed.port
+        except ValueError:
+            port = -1
+        https_ok = parsed.scheme == "https" and port in (None, 443)
+        lab_ok = parsed.scheme == "http" and host in lab
+        reason = None
+        if not host or parsed.username is not None or parsed.password is not None:
+            reason = "webhook URL must be absolute and credential-free"
+        elif not (https_ok or lab_ok):
+            reason = "webhooks require HTTPS (plain HTTP is allowed only to the lab sink)"
+        elif host == "au.bank.in" or host.endswith(".au.bank.in"):
+            reason = "the passive-only bank scope is never a webhook target"
+        elif host not in allowed:
+            reason = f"webhook host {host!r} is not configured"
+        if reason is not None:
+            raise PolicyViolationError(
+                ViolationCode.WEBHOOK_NOT_ALLOWED,
+                reason,
+                tool=Tool.WEBHOOK,
+                targets=(f"{host}{parsed.path}",),
+            )
+        return PolicyDecision(
+            tool=Tool.WEBHOOK,
+            targets=(f"{host}{parsed.path}",),
+            scopes=(),
+            passive_enforced=True,
+            policy_hash=self.policy_hash,
+        )
+
     def _check_active(
         self, tool: Tool, targets: Sequence[str], *, at: datetime | None
     ) -> PolicyDecision:
@@ -961,6 +1050,94 @@ class PolicyGate:
             audit,
             lambda: self.check_http_fetch(targets, at=at),
         )
+
+    async def enforce_intel_feed(
+        self,
+        url: str,
+        *,
+        allowed_hosts: Iterable[str],
+        actor: str,
+        role: str,
+        audit: AuditSink,
+        method: str = "GET",
+    ) -> PolicyDecision:
+        parsed = urlsplit(url)
+        resource = f"{parsed.hostname or '<invalid>'}{parsed.path}"
+        try:
+            decision = self.check_intel_feed(url, allowed_hosts=allowed_hosts, method=method)
+        except PolicyViolationError as exc:
+            await audit.record(
+                PolicyAuditEvent(
+                    actor=actor,
+                    role=role,
+                    action="policy.intel_feed.deny",
+                    resource=resource,
+                    details={
+                        "tool": Tool.INTEL_FEED.value,
+                        "policy_hash": self.policy_hash,
+                        "violation": exc.code.value,
+                        "reason": exc.message,
+                        "method": method.upper(),
+                    },
+                )
+            )
+            raise
+        await audit.record(
+            PolicyAuditEvent(
+                actor=actor,
+                role=role,
+                action="policy.intel_feed.allow",
+                resource=resource,
+                details={
+                    "tool": Tool.INTEL_FEED.value,
+                    "policy_hash": self.policy_hash,
+                    "passive_enforced": True,
+                    "method": method.upper(),
+                },
+            )
+        )
+        return decision
+
+    async def enforce_webhook(
+        self,
+        url: str,
+        *,
+        allowed_hosts: Iterable[str],
+        lab_hosts: Iterable[str] = (),
+        actor: str,
+        role: str,
+        audit: AuditSink,
+    ) -> PolicyDecision:
+        parsed = urlsplit(url)
+        resource = f"{parsed.hostname or '<invalid>'}{parsed.path}"
+        try:
+            decision = self.check_webhook(url, allowed_hosts=allowed_hosts, lab_hosts=lab_hosts)
+        except PolicyViolationError as exc:
+            await audit.record(
+                PolicyAuditEvent(
+                    actor=actor,
+                    role=role,
+                    action="policy.webhook.deny",
+                    resource=resource,
+                    details={
+                        "tool": Tool.WEBHOOK.value,
+                        "policy_hash": self.policy_hash,
+                        "violation": exc.code.value,
+                        "reason": exc.message,
+                    },
+                )
+            )
+            raise
+        await audit.record(
+            PolicyAuditEvent(
+                actor=actor,
+                role=role,
+                action="policy.webhook.allow",
+                resource=resource,
+                details={"tool": Tool.WEBHOOK.value, "policy_hash": self.policy_hash},
+            )
+        )
+        return decision
 
     async def _audited(
         self,

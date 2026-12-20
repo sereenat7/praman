@@ -1,4 +1,6 @@
 # Composite Risk Score: Research Basis and Proposed Formula (v0.2)
+
+> **Note:** the adopted model is now [`Risk Scoring.md`](Risk%20Scoring.md) v0.3 (CISA SSVC tier + Probabilistic Expected Risk; [ADR 0003](adr/0003-ssvc-cisa-and-expected-risk.md)). The sources below (EPSS, KEV, CVSS v4.0, SSVC, NIST CSWP 41, Frigault et al.) remain the basis for its inputs and attack graph; the v0.2 formula itself is superseded.
 *Generated: 2026-12-16 · Method: ECC `deep-research` · Primary sources read in full: 6 · Confidence: High for sourced parts, Medium for the overall combination (see §6)*
 
 > This report replaces the judgement-based formula in `Risk Scoring.md` v0.1 (its weights 0.35/0.65, the likelihood bands 0.3/0.5/0.8, the 0.85-per-hop factor, and floors at 90/85/80).

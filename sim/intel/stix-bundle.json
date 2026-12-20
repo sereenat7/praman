@@ -1,0 +1,14 @@
+{
+  "type": "bundle",
+  "id": "bundle--praman-simulated-threats",
+  "objects": [
+    {
+      "type": "indicator",
+      "id": "indicator--simulated-bank-domain",
+      "name": "Simulated uncorroborated mention of au.bank.in",
+      "description": "Training fixture only. This is not a verified threat report.",
+      "modified": "2026-12-17T00:00:00Z",
+      "labels": ["simulation", "lead-uncorroborated"]
+    }
+  ]
+}

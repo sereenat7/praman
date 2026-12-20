@@ -7,13 +7,59 @@
       "tokenExpiry": 3600,
       "requestMappings": [
         {
+          "requestParam": "role",
+          "match": "admin",
+          "claims": {
+            "sub": "admin@labbank.local",
+            "aud": [
+              "praman"
+            ],
+            "name": "Lab Platform Admin",
+            "roles": [
+              "admin"
+            ]
+          }
+        },
+        {
+          "requestParam": "role",
+          "match": "analyst",
+          "claims": {
+            "sub": "analyst@labbank.local",
+            "aud": [
+              "praman"
+            ],
+            "name": "Lab AppSec Analyst",
+            "roles": [
+              "analyst"
+            ]
+          }
+        },
+        {
+          "requestParam": "role",
+          "match": "auditor",
+          "claims": {
+            "sub": "auditor@labbank.local",
+            "aud": [
+              "praman"
+            ],
+            "name": "Lab RBI Auditor",
+            "roles": [
+              "auditor"
+            ]
+          }
+        },
+        {
           "requestParam": "scope",
           "match": "praman:admin",
           "claims": {
             "sub": "admin@labbank.local",
-            "aud": ["praman"],
+            "aud": [
+              "praman"
+            ],
             "name": "Lab Platform Admin",
-            "roles": ["admin"]
+            "roles": [
+              "admin"
+            ]
           }
         },
         {
@@ -21,9 +67,13 @@
           "match": "praman:analyst",
           "claims": {
             "sub": "analyst@labbank.local",
-            "aud": ["praman"],
+            "aud": [
+              "praman"
+            ],
             "name": "Lab AppSec Analyst",
-            "roles": ["analyst"]
+            "roles": [
+              "analyst"
+            ]
           }
         },
         {
@@ -31,9 +81,27 @@
           "match": "praman:auditor",
           "claims": {
             "sub": "auditor@labbank.local",
-            "aud": ["praman"],
+            "aud": [
+              "praman"
+            ],
             "name": "Lab RBI Auditor",
-            "roles": ["auditor"]
+            "roles": [
+              "auditor"
+            ]
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "praman-frontend",
+          "claims": {
+            "sub": "analyst@labbank.local",
+            "aud": [
+              "praman"
+            ],
+            "name": "Lab AppSec Analyst",
+            "roles": [
+              "analyst"
+            ]
           }
         }
       ]

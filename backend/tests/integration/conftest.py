@@ -21,6 +21,21 @@ def postgres_dsn() -> str:
 
 
 @pytest.fixture(scope="session")
+def disposable_postgres_dsn() -> str:
+    """A THROWAWAY database: the migration tests downgrade to base and write test rows.
+
+    ``make integration`` creates ``praman_it`` and sets ``PRAMAN_IT_DISPOSABLE_DSN``; the
+    destructive tests are skipped, never pointed at the live database, when it is unset.
+    """
+    dsn = os.environ.get("PRAMAN_IT_DISPOSABLE_DSN")
+    if not dsn:
+        pytest.skip("set PRAMAN_IT_DISPOSABLE_DSN to a throwaway database (make integration does)")
+    if not dsn.rsplit("/", 1)[-1].endswith("_it"):
+        pytest.fail("PRAMAN_IT_DISPOSABLE_DSN must name a database ending in '_it'")
+    return dsn
+
+
+@pytest.fixture(scope="session")
 def neo4j_uri() -> str:
     return os.environ.get("PRAMAN_IT_NEO4J_URI", "bolt://127.0.0.1:7687")
 

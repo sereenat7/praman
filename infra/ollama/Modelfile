@@ -1,0 +1,7 @@
+# praman-judge: the model name the platform expects (LLM_MODEL default), built on a small
+# local base model for Mode A. Mode B points LLM_BASE_URL at the bank's own vLLM instead.
+# num_thread 4: on the 8-core OrbStack VM the default 8 threads ran at 0.3 tok/s, 4 at ~22 tok/s.
+FROM qwen2.5:1.5b-instruct
+PARAMETER num_thread 4
+PARAMETER temperature 0
+PARAMETER seed 0

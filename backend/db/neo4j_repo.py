@@ -32,6 +32,8 @@ SCHEMA_STATEMENTS: Final[tuple[LiteralString, ...]] = (
     "CREATE CONSTRAINT technology_key IF NOT EXISTS FOR (n:Technology) REQUIRE n.key IS UNIQUE",
     "CREATE CONSTRAINT cve_id IF NOT EXISTS FOR (n:CVE) REQUIRE n.id IS UNIQUE",
     "CREATE CONSTRAINT third_party_name IF NOT EXISTS FOR (n:ThirdParty) REQUIRE n.name IS UNIQUE",
+    "CREATE CONSTRAINT vendor_advisory_key IF NOT EXISTS "
+    "FOR (n:VendorAdvisory) REQUIRE n.key IS UNIQUE",
     "CREATE CONSTRAINT business_unit_name IF NOT EXISTS "
     "FOR (n:BusinessUnit) REQUIRE n.name IS UNIQUE",
     "CREATE INDEX asset_environment IF NOT EXISTS FOR (n:Asset) ON (n.environment)",
@@ -154,12 +156,55 @@ SET r.last_seen_run = $run_id,
     r.confidence = $confidence
 """
 
+UPSERT_THIRD_PARTY_VENDOR: Final[LiteralString] = """
+MERGE (v:ThirdParty {name: $vendor})
+ON CREATE SET v.first_seen_run = $run_id
+SET v.last_seen_run = $run_id,
+    v.business_criticality = $criticality
+"""
+
 LINK_THIRD_PARTY_TECH: Final[LiteralString] = """
 MERGE (v:ThirdParty {name: $name})
 ON CREATE SET v.first_seen_run = $run_id
 MERGE (t:Technology {key: $tech_key})
 ON CREATE SET t.first_seen_run = $run_id
 MERGE (v)-[r:HOSTS_OR_PROVIDES]->(t)
+ON CREATE SET r.first_seen_run = $run_id
+SET r.last_seen_run = $run_id
+"""
+
+UPSERT_VENDOR_INTEL: Final[LiteralString] = """
+MERGE (v:ThirdParty {name: $vendor})
+ON CREATE SET v.first_seen_run = $run_id
+SET v.last_seen_run = $run_id,
+    v.business_criticality = $criticality
+WITH v
+MERGE (a:VendorAdvisory {key: $key})
+ON CREATE SET a.first_seen_run = $run_id,
+              a.remediation_status = $status
+SET a.last_seen_run = $run_id,
+    a.advisory_id = $advisory_id,
+    a.title = $title,
+    a.source = $source,
+    a.source_ref = $source_ref,
+    a.cve_ids = $cve_ids,
+    a.signature_valid = $signature_valid,
+    a.hash_valid = $hash_valid
+MERGE (v)-[r:HAS_ADVISORY]->(a)
+ON CREATE SET r.first_seen_run = $run_id
+SET r.last_seen_run = $run_id
+"""
+
+SET_VENDOR_ADVISORY_STATUS: Final[LiteralString] = """
+MATCH (a:VendorAdvisory {key: $key})
+SET a.remediation_status = $status,
+    a.last_seen_run = $run_id
+"""
+
+LINK_VENDOR_ADVISORY_TECH: Final[LiteralString] = """
+MATCH (a:VendorAdvisory {key: $advisory_key})
+MATCH (t:Technology {key: $tech_key})
+MERGE (a)-[r:AFFECTS]->(t)
 ON CREATE SET r.first_seen_run = $run_id
 SET r.last_seen_run = $run_id
 """
@@ -195,6 +240,59 @@ def _confidence(value: float) -> float:
 def _evidence(evidence: Mapping[str, Any] | None) -> str:
     # Neo4j properties cannot hold nested maps; evidence is stored as canonical JSON.
     return json.dumps(dict(evidence or {}), sort_keys=True, separators=(",", ":"), default=str)
+
+
+LINK_TRUST: Final[LiteralString] = """
+MATCH (a:Asset {fqdn: $src}), (b:Asset {fqdn: $dst})
+MERGE (a)-[r:TRUSTS {kind: $kind}]->(b)
+SET r.confidence = $confidence, r.evidence = $evidence, r.last_seen_run = $run_id
+"""
+
+NODE_KEY: Final[Mapping[str, str]] = {
+    "Asset": "fqdn",
+    "API": "key",
+    "Technology": "key",
+    "CVE": "id",
+    "ThirdParty": "name",
+    "VendorAdvisory": "key",
+    "IP": "address",
+    "ASN": "number",
+}
+"""Identifying property per label; clients see ``Label:value`` names, never database ids."""
+
+GRAPH_EDGE_TYPES: Final[tuple[str, ...]] = (
+    "TRUSTS",
+    "EXPOSES_API",
+    "RUNS_TECH",
+    "HAS_CVE",
+    "DEPENDS_ON",
+    "HOSTS_OR_PROVIDES",
+    "HAS_ADVISORY",
+    "AFFECTS",
+)
+"""Relationship types that make up attack paths. ``:Lead`` nodes are never traversed."""
+
+READ_GRAPH: Final[LiteralString] = """
+MATCH (s)-[r]->(d)
+WHERE type(r) IN $types AND NOT 'Lead' IN labels(s) AND NOT 'Lead' IN labels(d)
+RETURN labels(s)[0] AS source_label, properties(s) AS source,
+       type(r) AS rel, properties(r) AS rel_props,
+       labels(d)[0] AS target_label, properties(d) AS target
+LIMIT $limit
+"""
+
+READ_ATTACK_PATH: Final[LiteralString] = """
+MATCH (entry:Asset {internet_facing: true})
+MATCH (target) WHERE $label IN labels(target) AND target[$key] = $value AND entry <> target
+MATCH p = shortestPath(
+  (entry)-[:TRUSTS|EXPOSES_API|RUNS_TECH|HAS_CVE|DEPENDS_ON|HOSTS_OR_PROVIDES|AFFECTS*..6]->(target)
+)
+WHERE NONE(n IN nodes(p) WHERE 'Lead' IN labels(n))
+RETURN [n IN nodes(p) | {label: labels(n)[0], props: properties(n)}] AS nodes,
+       [r IN relationships(p) | {type: type(r), props: properties(r)}] AS rels
+ORDER BY length(p)
+LIMIT 1
+"""
 
 
 class Neo4jRepository:
@@ -420,9 +518,65 @@ class Neo4jRepository:
             },
         )
 
+    async def upsert_third_party_vendor(
+        self, *, run_id: str, vendor: str, criticality: str
+    ) -> None:
+        await self._write(
+            UPSERT_THIRD_PARTY_VENDOR,
+            {"run_id": run_id, "vendor": vendor, "criticality": criticality},
+        )
+
     async def link_third_party_tech(self, *, run_id: str, name: str, tech_key: str) -> None:
         await self._write(
             LINK_THIRD_PARTY_TECH, {"run_id": run_id, "name": name, "tech_key": tech_key}
+        )
+
+    async def upsert_vendor_advisory(
+        self,
+        *,
+        run_id: str,
+        vendor: str,
+        criticality: str,
+        key: str,
+        advisory_id: str,
+        title: str,
+        source: str,
+        source_ref: str,
+        cve_ids: tuple[str, ...],
+        signature_valid: bool,
+        hash_valid: bool,
+        status: str,
+    ) -> None:
+        await self._write(
+            UPSERT_VENDOR_INTEL,
+            {
+                "run_id": run_id,
+                "vendor": vendor,
+                "criticality": criticality,
+                "key": key,
+                "advisory_id": advisory_id,
+                "title": title,
+                "source": source,
+                "source_ref": source_ref,
+                "cve_ids": list(cve_ids),
+                "signature_valid": signature_valid,
+                "hash_valid": hash_valid,
+                "status": status,
+            },
+        )
+
+    async def set_vendor_advisory_status(self, *, run_id: str, key: str, status: str) -> None:
+        await self._write(
+            SET_VENDOR_ADVISORY_STATUS,
+            {"run_id": run_id, "key": key, "status": status},
+        )
+
+    async def link_vendor_advisory_tech(
+        self, *, run_id: str, advisory_key: str, tech_key: str
+    ) -> None:
+        await self._write(
+            LINK_VENDOR_ADVISORY_TECH,
+            {"run_id": run_id, "advisory_key": advisory_key, "tech_key": tech_key},
         )
 
     async def link_business_unit_asset(self, *, run_id: str, business_unit: str, fqdn: str) -> None:
@@ -430,3 +584,48 @@ class Neo4jRepository:
             LINK_BUSINESS_UNIT_ASSET,
             {"run_id": run_id, "business_unit": business_unit, "fqdn": fqdn.lower().rstrip(".")},
         )
+
+    async def link_trust(
+        self,
+        *,
+        run_id: str,
+        src: str,
+        dst: str,
+        kind: str,
+        confidence: float,
+        evidence: str,
+    ) -> None:
+        """Record a trust link between two known assets (Risk Scoring.md section 4)."""
+        await self._write(
+            LINK_TRUST,
+            {
+                "run_id": run_id,
+                "src": src.lower().rstrip("."),
+                "dst": dst.lower().rstrip("."),
+                "kind": kind,
+                "confidence": _confidence(confidence),
+                "evidence": evidence,
+            },
+        )
+
+    async def _read(self, query: LiteralString, params: dict[str, Any]) -> list[dict[str, Any]]:
+        async def work(tx: AsyncManagedTransaction) -> list[dict[str, Any]]:
+            result = await tx.run(query, params)
+            return [dict(record) async for record in result]
+
+        async with self._driver.session(database=self._database) as session:
+            return await session.execute_read(work)
+
+    async def read_graph(self, *, limit: int = 5000) -> list[dict[str, Any]]:
+        """Edges (with both end nodes) for the Sigma.js graph; leads are excluded."""
+        return await self._read(
+            READ_GRAPH, {"types": list(GRAPH_EDGE_TYPES), "limit": max(1, min(limit, 20000))}
+        )
+
+    async def attack_path(self, label: str, value: str) -> dict[str, Any] | None:
+        """Shortest path from an internet-facing asset to ``label``/``value`` (<= 6 hops)."""
+        key = NODE_KEY.get(label)
+        if key is None:
+            raise ValueError(f"unknown node label {label!r}")
+        rows = await self._read(READ_ATTACK_PATH, {"label": label, "key": key, "value": value})
+        return rows[0] if rows else None

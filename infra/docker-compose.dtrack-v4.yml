@@ -1,0 +1,50 @@
+# Dependency-Track v4.14.8 (Classic) - with automatic vulnerability mirroring
+# This replaces the Hyades v5.6.0 stack temporarily to test automatic CVE downloads
+
+services:
+  dtrack-apiserver:
+    image: dependencytrack/apiserver:4.14.8
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ALPINE_DATABASE_MODE: external
+      ALPINE_DATABASE_URL: "jdbc:postgresql://postgres:5432/dtrack"
+      ALPINE_DATABASE_DRIVER: org.postgresql.Driver
+      ALPINE_DATABASE_USERNAME: dtrack
+      ALPINE_DATABASE_PASSWORD: "${DTRACK_DB_PASSWORD:-dtrack}"
+      ALPINE_DATABASE_POOL_ENABLED: "true"
+      ALPINE_DATABASE_POOL_MAX_SIZE: "20"
+      ALPINE_DATABASE_POOL_IDLE_TIMEOUT: "300000"
+      ALPINE_DATABASE_POOL_MAX_LIFETIME: "600000"
+    ports:
+      - "127.0.0.1:${DTRACK_API_HOST_PORT:-8081}:8080"
+    volumes:
+      - dtrack-apiserver-data:/data
+    networks: [praman-core]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/api/version || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  dtrack-frontend:
+    image: dependencytrack/frontend:4.14.8
+    depends_on:
+      dtrack-apiserver:
+        condition: service_healthy
+    environment:
+      API_BASE_URL: "http://localhost:${DTRACK_API_HOST_PORT:-8081}"
+    ports:
+      - "127.0.0.1:${DTRACK_UI_HOST_PORT:-8082}:8080"
+    networks: [praman-core]
+    restart: unless-stopped
+
+networks:
+  praman-core:
+    name: praman-core
+
+volumes:
+  dtrack-apiserver-data:

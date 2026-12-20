@@ -16,6 +16,7 @@ from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
 from workers.discovery_types import (
+    DiffRequest,
     DiscoveryRequest,
     DiscoverySummary,
     FinishRequest,
@@ -25,6 +26,7 @@ from workers.discovery_types import (
 )
 from workers.workflows import DiscoveryWorkflow
 
+DIFF_REQUESTS: list[DiffRequest] = []
 QUEUE = "test-discovery"
 
 
@@ -32,6 +34,7 @@ def make_activities(
     *, fail: str | None = None, violation: bool = False
 ) -> tuple[list[object], list[str], list[FinishRequest]]:
     calls: list[str] = []
+    DIFF_REQUESTS.clear()
     finished: list[FinishRequest] = []
 
     @activity.defn(name="discovery.start_run")
@@ -51,6 +54,33 @@ def make_activities(
 
         return run
 
+    @activity.defn(name="vulnerability.scan")
+    async def vulnerability_scan(ref: RunRef) -> StepResult:
+        calls.append("vulnerability")
+        if fail == "vulnerability":
+            raise ApplicationError("vulnerability broke", non_retryable=True)
+        return StepResult(step="vulnerability", counts={"n": 1})
+
+    @activity.defn(name="intelligence.collect")
+    async def intelligence_collect(ref: RunRef) -> StepResult:
+        calls.append("intelligence")
+        if fail == "intelligence":
+            raise ApplicationError("intelligence broke", non_retryable=True)
+        return StepResult(step="intelligence", counts={"n": 1})
+
+    @activity.defn(name="risk.score")
+    async def risk_score(ref: RunRef) -> StepResult:
+        calls.append("risk_scoring")
+        if fail == "risk_scoring":
+            raise ApplicationError("scoring broke", non_retryable=True)
+        return StepResult(step="risk_scoring", counts={"n": 1})
+
+    @activity.defn(name="snapshots.diff")
+    async def snapshot_diff(request: DiffRequest) -> StepResult:
+        calls.append("snapshot_diff")
+        DIFF_REQUESTS.append(request)
+        return StepResult(step="snapshot_diff", counts={"n": 1})
+
     @activity.defn(name="discovery.finish_run")
     async def finish_run(finish: FinishRequest) -> None:
         calls.append("finish_run")
@@ -68,6 +98,10 @@ def make_activities(
                 "inventory_apis",
             )
         ),
+        vulnerability_scan,
+        intelligence_collect,
+        risk_score,
+        snapshot_diff,
         finish_run,
     ]
     return acts, calls, finished
@@ -109,6 +143,10 @@ async def test_happy_path_runs_every_step_in_order(env: WorkflowEnvironment) -> 
         "map_assets",
         "fingerprint_tech",
         "inventory_apis",
+        "vulnerability",
+        "intelligence",
+        "risk_scoring",
+        "snapshot_diff",
         "finish_run",
     ]
     assert finished[0].status == "COMPLETED"
@@ -134,3 +172,13 @@ async def test_failed_analysis_step_is_partial_and_others_continue(
     assert [s.step for s in failed] == ["fingerprint_tech"]
     assert summary.errors[0].startswith("discovery.fingerprint_tech")
     assert finished[0].status == "PARTIAL"
+
+
+async def test_failed_step_is_passed_to_the_diff_so_it_cannot_report_phantom_removals(
+    env: WorkflowEnvironment,
+) -> None:
+    acts, calls, _ = make_activities(fail="vulnerability")
+    summary = await _run(env, acts)
+    assert summary.status == "PARTIAL"
+    assert calls[-2:] == ["snapshot_diff", "finish_run"]
+    assert DIFF_REQUESTS[-1].failed_steps == ("scan",)

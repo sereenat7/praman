@@ -21,16 +21,21 @@ It runs in two modes, selected purely by environment variables:
 |---|---|---|
 | 1 | Repo foundation, `TARGET_POLICY` gate, Postgres/Neo4j schemas, core Docker infra | ✅ Done, verified live |
 | 2 | Dual-Mode adapters (6 sim + 11 live), `labbank.local` simulation stack | ✅ Done (Mode A verified live) |
-| 3 | Passive discovery (BBOT, URLScan), tech & API intelligence | ✅ Code complete, unit-verified; live run pending ([details](docs/Discovery%20And%20Intelligence.md)) |
-| 4 | Environment classifier, Dependency-Track triage, private LLM judge | ⏳ Next |
-| 5 | Neo4j attack paths, risk scoring, snapshot diffs, webhooks | ⏳ |
-| 6 | FastAPI gateway, Next.js + Sigma.js dashboard, hardening | ⏳ |
+| 3 | Passive discovery (BBOT, URLScan), tech & API intelligence | ✅ Verified live in Mode A: 8 hosts, 67 technologies, exactly 2 shadow APIs |
+| 4 | Environment classification, vulnerability and SBOM intelligence | ✅ Verified live (Trivy, private LLM). Dependency-Track and GuardDog over a real network are pending |
+| 5 | Passive misconfigurations, threat/leak leads, vendor advisories | ✅ Verified live against the simulated feeds. OpenCTI and live ransomware feeds are pending |
+| 6 | SSVC and Expected Risk, graph paths, diffs, webhooks | ✅ Verified live: scoring, Neo4j trust links, diff, webhook |
+| 7 | Rule-based baseline vs. platform evaluation harness | ✅ Done: deterministic, persisted, shown in the UI |
+| 8 | FastAPI, dashboard views, Sigma.js graph and RBAC | ✅ Verified live in a real browser (Mode A). Enterprise SSO is unverified |
+
+Run the whole thing: `make up && make worker-up && make llm-up && make llm-pull && make discover-lab`, then `make api` and `make ui` and open <http://127.0.0.1:3000>. `make eval` stores the baseline-vs-platform benchmark. `make ui-test` runs the frontend checks. Details of what was and was not verified are in `Changelog.md`.
 
 ---
 
 ## Prerequisites
 
-- **macOS or Linux** with [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, with at least **6 GB RAM** allocated
+- **macOS, Windows or Linux** with a Docker-compatible runtime and at least **6 GB RAM** allocated. Docker Desktop works, but
+  **OrbStack (macOS)** or **Docker Engine inside WSL2 (Windows)** is much faster. See [Fast Local Setup](docs/Fast%20Local%20Setup.md).
 - **[uv](https://docs.astral.sh/uv/)**: `brew install uv`. uv installs Python 3.12 and all dependencies itself.
 - `make`, `git`, `curl`
 
@@ -61,7 +66,7 @@ make up           # starts core infra + simulation, waits until healthy, runs mi
 make verify       # lint, unit tests, live integration tests, simulation probes
 ```
 
-The first `make up` downloads several GB of images and takes a few minutes. Expected `make verify` result: **247 unit tests passed, 6 integration tests passed**, and every probe shows its expected status code.
+See [Changelog.md](Changelog.md) for the latest verification results and pending environment checks.
 
 ---
 
@@ -72,6 +77,7 @@ Run `make help` for the full list.
 | Command | What it does |
 |---|---|
 | `make up` | Start core infra + Mode A simulation, wait for health, migrate |
+| `make up-fast` | Same, but **without Dependency-Track** (12 containers instead of 22, about 3-4 GB less RAM); pair with `make verify-fast` |
 | `make down` | Stop everything (data is kept) |
 | `make reset` | Stop and **delete this stack's data** for a fresh start |
 | `make ps` | Container status |
@@ -198,10 +204,15 @@ Every internal feed is chosen by one environment variable. Switching one feed to
 ```
 backend/            Python 3.12: FastAPI app, Temporal workers, adapters, DB layer, tests
   adapters/         Dual-Mode adapter contract, Mode A sim + Mode B live adapters, registry
-  workers/          TARGET_POLICY gate (Temporal workflows from Phase 3)
+  workers/          TARGET_POLICY gate, Temporal workflows and activities
+  app/              FastAPI gateway: OIDC bearer validation, RBAC, audit, /api/v1
+  risk/             SSVC, CVSS-BE, Expected Risk, attack graph, scoring (pure)
+  snapshots/        Structural diffs and SIEM/Jira/ServiceNow webhooks
+  evaluation/       Baseline-vs-platform benchmark
   db/               SQLAlchemy models, Alembic migrations, Neo4j repository
-  tests/unit/       247 tests, no infrastructure needed
+  tests/unit/       560+ tests, no infrastructure needed
   tests/integration Live tests against the Docker stack
+frontend/           Next.js dashboard: Tailwind v4 tokens, Sigma.js WebGL graph, Vitest, Playwright
 infra/              docker-compose.yml (Postgres, Neo4j, Temporal, Dependency-Track), target_policy.yml
 sim/                Mode A bank simulation: CMDB, specs, WAF logs, SBOMs, mock services, compose overlay
 docs/               Product and architecture specifications

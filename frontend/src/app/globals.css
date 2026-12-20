@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border-subtle);
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid overlay for cybersecurity telemetry zones */
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(48, 35, 68, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(48, 35, 68, 0.22) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Glassmorphism dark purple cards */
+.cyber-card {
+  background: linear-gradient(180deg, rgba(28, 24, 48, 0.72) 0%, rgba(21, 19, 35, 0.92) 100%);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  transition: border-color 180ms ease, box-shadow 200ms ease, transform 180ms ease;
+}
+
+.cyber-card-interactive:hover {
+  border-color: rgba(180, 76, 255, 0.55);
+  box-shadow: 0 0 24px -6px var(--glow-purple), inset 0 1px 0 rgba(196, 165, 255, 0.08);
+}
+
+/* Primary purple-to-magenta gradient CTA */
+.btn-cyber-primary {
+  background: linear-gradient(135deg, #9B30FF 0%, #B44CFF 48%, #D946EF 100%);
+  color: #F8F7FF;
+  box-shadow: 0 0 18px -3px var(--glow-purple);
+  transition: transform 160ms ease, box-shadow 180ms ease, filter 160ms ease;
+}
+
+.btn-cyber-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 0 26px -2px rgba(217, 70, 239, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-cyber-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Secondary dark outlined button */
+.btn-cyber-secondary {
+  background: rgba(16, 16, 29, 0.85);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-lavender);
+  transition: border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.btn-cyber-secondary:hover:not(:disabled) {
+  border-color: var(--accent-neon);
+  color: var(--text-primary);
+  box-shadow: 0 0 16px -6px var(--glow-purple);
+}
+
+/* Subtle fade-in for page sections */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 220ms ease-out both;
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-star {
+  animation: gentlePulse 4.5s ease-in-out infinite;
+}
+
+/* Custom dark purple scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080810;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #302344;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9B30FF;
+}
