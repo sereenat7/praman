@@ -1,0 +1,15 @@
+{
+    "env": {
+        "ANTHROPIC_API_KEY": "sk-b169569ce1ab2f7a-fc2fc0-52036062",
+        "ANTHROPIC_BASE_URL": "http://localhost:20128/v1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "auto",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "kr/claude-sonnet-4.5",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "oc/deepseek-v4-flash-free"
+    },
+    "model": "sonnet",
+    "statusLine": {
+        "type": "command",
+        "command": "node \"C:\\Users\\Gauri\\.claude\\statusline.js\""
+    }
+}
