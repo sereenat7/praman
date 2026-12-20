@@ -70,6 +70,7 @@ Covers T1.4 (Workstream D, passive misconfigurations), T4.4 (Workstream E), T7 (
 ## Phase 6: Graph Paths, SSVC Risk, Deduplication, Remediation & Diffs
 Covers T4.1, T4.2, T5.1 (Workstream A), T5.2, T5.3 (Workstream F).
 
+- **Implementation status:** Code, migrations, Temporal wiring and tests are complete. Verified live against the Mode A stack: scoring, trust links in Neo4j, a diff against the previous completed run and a delivered webhook. Dependency-Track fixed-version data and a stronger LLM for the path narrator remain pending (`Changelog.md`).
 - **Capabilities:**
   - Neo4j multi-hop attack paths (`Asset → API/Tech → ThirdParty → CVE/Advisory`) with Bayesian path probabilities, trust links, hop limit and cycle removal; Private-VPC LLM path narrator.
   - **SSVC (CISA) tier + Probabilistic Expected Risk** exactly as [`Risk Scoring.md`](Risk%20Scoring.md) v0.3, with a versioned, hashed rules file, BIA input feed, and append-only score records in exact `NUMERIC`.
@@ -78,20 +79,25 @@ Covers T4.1, T4.2, T5.1 (Workstream A), T5.2, T5.3 (Workstream F).
   - Immutable snapshot diffing and SIEM/Jira/ServiceNow webhook dispatch, including leads and vendor advisories.
 - **Acceptance:** AC-5, AC-7, AC-12.
 - **Tests:** the full `Risk Scoring.md` §11 list; dedup determinism (input order does not change the result) and `duplicate_rate`; fixed-version selection; compensating-control schema and fallback; diff `ADDED`/`REMOVED`/`MODIFIED`; Cypher syntax validation.
+- **As built:** `backend/risk/` (rules, SSVC, CVSS-BE, Expected Risk, attack graph, scoring), `backend/snapshots/` (diff, webhooks), `risk.score` and `snapshots.diff` activities, migration 0005. Details and the deviations from the spec (inventory environment outranks the classifier; two extra non-CVE kinds; failed steps never produce phantom removals; a partial run is never a diff baseline) are in [`Risk Scoring.md`](Risk%20Scoring.md) section 12. Deduplication and remediation drafts were built in Phase 4.
 
 ## Phase 7: Baseline vs. AI Evaluation Harness
 Covers T8 (Workstream G).
 
+- **Implementation status:** Complete. The benchmark runs offline and deterministically, and its report is persisted and shown in the UI.
 - **Capabilities:** labelled simulation dataset with ground truth (applicability, environment, duplicates, injected-change times); rule-based baseline; platform pipeline run offline; metrics report persisted per evaluation run. See [`Evaluation.md`](Evaluation.md).
 - **Acceptance:** AC-13.
 - **Tests:** each metric against hand-computed fixtures; determinism for a fixed seed; separation of tuning and test splits.
+- **As built:** `sim/scripts/generate_eval_dataset.py` (seeded, `--check`), `backend/evaluation/`, migration 0006, `make eval`. The labels are a stated rule, not analyst judgement; see [`Evaluation.md`](Evaluation.md) section 7.
 
 ## Phase 8: FastAPI Gateway, Next.js + Sigma.js Dashboard & Hardening
 Covers T6 (including T6.4, Workstream H) and RBAC.
 
+- **Implementation status:** Complete for Mode A. The API, the UI and a Playwright suite run against the live stack. Enterprise single sign-on (Mode B) is implemented but unverified against a real identity provider.
 - **Capabilities:** `/api/v1` with OIDC/SAML RBAC; Executive Overview (SSVC tier distribution, Expected Risk trends); 6 inventories with SSVC, Expected Risk (integer + raw), License and Malicious-Package badges; Threat & Leak Leads view; Vendor Advisories view; Evaluation Benchmark view; Sigma.js WebGL graph with evidence/confidence drawer; RBI-compliant audit export; analyst actions (lead status, VEX acceptance, remediation status) with audit.
 - **Acceptance:** AC-6 plus the UI parts of AC-7 to AC-13; all inside the [`Design.md`](Design.md) system.
 - **Tests:** `pnpm lint`, `pnpm tsc --noEmit`, `pnpm build`, `vitest` for badges, formatters and graph transforms; FastAPI RBAC (`401`/`403`) and schema tests; Playwright E2E in the full colleague environment.
+- **As built:** `backend/app/` (FastAPI, OIDC bearer validation, RBAC, audit) and `frontend/` (Next.js, Tailwind v4, Sigma.js 3). See [`Architecture.md`](Architecture.md) section 6. `make api`, `make ui`, `make ui-test`.
 
 ---
 

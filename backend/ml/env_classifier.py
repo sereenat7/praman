@@ -150,6 +150,14 @@ def _top2(probs: dict[str, float]) -> tuple[tuple[str, float], ...]:
     return tuple(ranked[:2])
 
 
+def _llm_top2(
+    label: str, confidence: float, others: dict[str, float]
+) -> tuple[tuple[str, float], ...]:
+    """The LLM's answer plus the best *different* label from the earlier tiers."""
+    runner_up = next(((lab, p) for lab, p in _top2(others) if lab != label), None)
+    return ((label, confidence), runner_up) if runner_up else ((label, confidence),)
+
+
 def promotion_ready(label_counts: dict[str, int], minimum: int) -> bool:
     """SetFit replaces GLiClass once >= 2 classes are labelled and each labelled class has
     at least ``minimum`` human-verified examples (PRD edge case 3)."""
@@ -222,7 +230,7 @@ class HybridEnvironmentClassifier:
                 v, model = verdict
                 results[i] = EnvResult(
                     f.fqdn, EnvironmentLabel(v.environment), v.confidence, "llm",
-                    ((v.environment, v.confidence), *_top2(best[i])[:1]),
+                    _llm_top2(v.environment, v.confidence, best[i]),
                     votes[i], v.justification, model,
                 )  # fmt: skip
             else:

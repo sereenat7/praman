@@ -53,6 +53,7 @@ class Tool(StrEnum):
     NUCLEI = "nuclei"
     HTTP_FETCH = "http_fetch"
     INTEL_FEED = "intel_feed"
+    WEBHOOK = "webhook"
     """praman sends its own HTTP request to the target (lab fingerprinting only)."""
 
 
@@ -85,6 +86,7 @@ class ViolationCode(StrEnum):
     UNKNOWN_OPTION = "UNKNOWN_OPTION"
     OUTSIDE_AUTHORIZED_WINDOW = "OUTSIDE_AUTHORIZED_WINDOW"
     INTEL_SOURCE_NOT_ALLOWED = "INTEL_SOURCE_NOT_ALLOWED"
+    WEBHOOK_NOT_ALLOWED = "WEBHOOK_NOT_ALLOWED"
 
 
 class PolicyConfigurationError(Exception):
@@ -900,6 +902,49 @@ class PolicyGate:
             policy_hash=self.policy_hash,
         )
 
+    def check_webhook(
+        self, url: str, *, allowed_hosts: Iterable[str], lab_hosts: Iterable[str] = ()
+    ) -> PolicyDecision:
+        """Allow a POST only to a configured SIEM/Jira/ServiceNow host.
+
+        HTTPS on the standard port is required, except for the named Mode A simulation sink
+        which is reachable only over the internal lab network. The bank domain is never a
+        webhook target and URLs may not carry credentials.
+        """
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        allowed = {value.strip().lower().rstrip(".") for value in allowed_hosts if value.strip()}
+        lab = {value.strip().lower().rstrip(".") for value in lab_hosts if value.strip()}
+        try:
+            port = parsed.port
+        except ValueError:
+            port = -1
+        https_ok = parsed.scheme == "https" and port in (None, 443)
+        lab_ok = parsed.scheme == "http" and host in lab
+        reason = None
+        if not host or parsed.username is not None or parsed.password is not None:
+            reason = "webhook URL must be absolute and credential-free"
+        elif not (https_ok or lab_ok):
+            reason = "webhooks require HTTPS (plain HTTP is allowed only to the lab sink)"
+        elif host == "au.bank.in" or host.endswith(".au.bank.in"):
+            reason = "the passive-only bank scope is never a webhook target"
+        elif host not in allowed:
+            reason = f"webhook host {host!r} is not configured"
+        if reason is not None:
+            raise PolicyViolationError(
+                ViolationCode.WEBHOOK_NOT_ALLOWED,
+                reason,
+                tool=Tool.WEBHOOK,
+                targets=(f"{host}{parsed.path}",),
+            )
+        return PolicyDecision(
+            tool=Tool.WEBHOOK,
+            targets=(f"{host}{parsed.path}",),
+            scopes=(),
+            passive_enforced=True,
+            policy_hash=self.policy_hash,
+        )
+
     def _check_active(
         self, tool: Tool, targets: Sequence[str], *, at: datetime | None
     ) -> PolicyDecision:
@@ -1049,6 +1094,47 @@ class PolicyGate:
                     "passive_enforced": True,
                     "method": method.upper(),
                 },
+            )
+        )
+        return decision
+
+    async def enforce_webhook(
+        self,
+        url: str,
+        *,
+        allowed_hosts: Iterable[str],
+        lab_hosts: Iterable[str] = (),
+        actor: str,
+        role: str,
+        audit: AuditSink,
+    ) -> PolicyDecision:
+        parsed = urlsplit(url)
+        resource = f"{parsed.hostname or '<invalid>'}{parsed.path}"
+        try:
+            decision = self.check_webhook(url, allowed_hosts=allowed_hosts, lab_hosts=lab_hosts)
+        except PolicyViolationError as exc:
+            await audit.record(
+                PolicyAuditEvent(
+                    actor=actor,
+                    role=role,
+                    action="policy.webhook.deny",
+                    resource=resource,
+                    details={
+                        "tool": Tool.WEBHOOK.value,
+                        "policy_hash": self.policy_hash,
+                        "violation": exc.code.value,
+                        "reason": exc.message,
+                    },
+                )
+            )
+            raise
+        await audit.record(
+            PolicyAuditEvent(
+                actor=actor,
+                role=role,
+                action="policy.webhook.allow",
+                resource=resource,
+                details={"tool": Tool.WEBHOOK.value, "policy_hash": self.policy_hash},
             )
         )
         return decision

@@ -30,6 +30,7 @@ from intel.tools import ToolBox
 from workers.activities_api import ApiActivities
 from workers.activities_discovery import DiscoveryActivities
 from workers.activities_intel import ThirdPartyIntelActivities
+from workers.activities_risk import RiskActivities
 from workers.activities_tech import TechActivities
 from workers.activities_vuln import VulnerabilityActivities
 from workers.discovery_runtime import DiscoveryDeps
@@ -102,6 +103,7 @@ async def main() -> None:
         apis = ApiActivities(deps)
         vulnerabilities = VulnerabilityActivities(deps)
         intelligence = ThirdPartyIntelActivities(deps)
+        risk = RiskActivities(deps)
         worker = Worker(
             client,
             task_queue=settings.temporal_task_queue,
@@ -116,6 +118,8 @@ async def main() -> None:
                 apis.inventory_apis,
                 vulnerabilities.scan,
                 intelligence.collect,
+                risk.score,
+                risk.diff,
             ],
         )
         log.info(

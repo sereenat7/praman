@@ -154,6 +154,16 @@ class Settings(BaseSettings):
     opencti_api_token: SecretStr | None = Field(default=None, alias="OPENCTI_API_TOKEN")
     taxii_api_token: SecretStr | None = Field(default=None, alias="TAXII_API_TOKEN")
 
+    # Phase 6 scoring inputs and outbound webhooks.
+    risk_rules_path: Path = Field(
+        default=REPO_ROOT / "infra" / "risk_rules.yml", alias="RISK_RULES_PATH"
+    )
+    bia_source: str = Field(default="sim_bia://sim/bia/bia.json", alias="BIA_SOURCE")
+    webhook_lab_hosts: str = Field(default="sim-webhook", alias="WEBHOOK_LAB_HOSTS")
+    """Comma-separated hosts allowed over plain HTTP (the Mode A simulation sink only)."""
+    jira_webhook_url: str = Field(default="", alias="JIRA_WEBHOOK_URL")
+    servicenow_webhook_url: str = Field(default="", alias="SERVICENOW_WEBHOOK_URL")
+
     # Private-VPC LLM and the hybrid environment classifier.
     llm_model: str = Field(default="praman-judge", alias="LLM_MODEL")
     llm_api_key: SecretStr | None = Field(default=None, alias="LLM_API_KEY")

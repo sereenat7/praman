@@ -242,6 +242,59 @@ def _evidence(evidence: Mapping[str, Any] | None) -> str:
     return json.dumps(dict(evidence or {}), sort_keys=True, separators=(",", ":"), default=str)
 
 
+LINK_TRUST: Final[LiteralString] = """
+MATCH (a:Asset {fqdn: $src}), (b:Asset {fqdn: $dst})
+MERGE (a)-[r:TRUSTS {kind: $kind}]->(b)
+SET r.confidence = $confidence, r.evidence = $evidence, r.last_seen_run = $run_id
+"""
+
+NODE_KEY: Final[Mapping[str, str]] = {
+    "Asset": "fqdn",
+    "API": "key",
+    "Technology": "key",
+    "CVE": "id",
+    "ThirdParty": "name",
+    "VendorAdvisory": "key",
+    "IP": "address",
+    "ASN": "number",
+}
+"""Identifying property per label; clients see ``Label:value`` names, never database ids."""
+
+GRAPH_EDGE_TYPES: Final[tuple[str, ...]] = (
+    "TRUSTS",
+    "EXPOSES_API",
+    "RUNS_TECH",
+    "HAS_CVE",
+    "DEPENDS_ON",
+    "HOSTS_OR_PROVIDES",
+    "HAS_ADVISORY",
+    "AFFECTS",
+)
+"""Relationship types that make up attack paths. ``:Lead`` nodes are never traversed."""
+
+READ_GRAPH: Final[LiteralString] = """
+MATCH (s)-[r]->(d)
+WHERE type(r) IN $types AND NOT 'Lead' IN labels(s) AND NOT 'Lead' IN labels(d)
+RETURN labels(s)[0] AS source_label, properties(s) AS source,
+       type(r) AS rel, properties(r) AS rel_props,
+       labels(d)[0] AS target_label, properties(d) AS target
+LIMIT $limit
+"""
+
+READ_ATTACK_PATH: Final[LiteralString] = """
+MATCH (entry:Asset {internet_facing: true})
+MATCH (target) WHERE $label IN labels(target) AND target[$key] = $value AND entry <> target
+MATCH p = shortestPath(
+  (entry)-[:TRUSTS|EXPOSES_API|RUNS_TECH|HAS_CVE|DEPENDS_ON|HOSTS_OR_PROVIDES|AFFECTS*..6]->(target)
+)
+WHERE NONE(n IN nodes(p) WHERE 'Lead' IN labels(n))
+RETURN [n IN nodes(p) | {label: labels(n)[0], props: properties(n)}] AS nodes,
+       [r IN relationships(p) | {type: type(r), props: properties(r)}] AS rels
+ORDER BY length(p)
+LIMIT 1
+"""
+
+
 class Neo4jRepository:
     """Async writer for the attack-surface graph."""
 
@@ -531,3 +584,48 @@ class Neo4jRepository:
             LINK_BUSINESS_UNIT_ASSET,
             {"run_id": run_id, "business_unit": business_unit, "fqdn": fqdn.lower().rstrip(".")},
         )
+
+    async def link_trust(
+        self,
+        *,
+        run_id: str,
+        src: str,
+        dst: str,
+        kind: str,
+        confidence: float,
+        evidence: str,
+    ) -> None:
+        """Record a trust link between two known assets (Risk Scoring.md section 4)."""
+        await self._write(
+            LINK_TRUST,
+            {
+                "run_id": run_id,
+                "src": src.lower().rstrip("."),
+                "dst": dst.lower().rstrip("."),
+                "kind": kind,
+                "confidence": _confidence(confidence),
+                "evidence": evidence,
+            },
+        )
+
+    async def _read(self, query: LiteralString, params: dict[str, Any]) -> list[dict[str, Any]]:
+        async def work(tx: AsyncManagedTransaction) -> list[dict[str, Any]]:
+            result = await tx.run(query, params)
+            return [dict(record) async for record in result]
+
+        async with self._driver.session(database=self._database) as session:
+            return await session.execute_read(work)
+
+    async def read_graph(self, *, limit: int = 5000) -> list[dict[str, Any]]:
+        """Edges (with both end nodes) for the Sigma.js graph; leads are excluded."""
+        return await self._read(
+            READ_GRAPH, {"types": list(GRAPH_EDGE_TYPES), "limit": max(1, min(limit, 20000))}
+        )
+
+    async def attack_path(self, label: str, value: str) -> dict[str, Any] | None:
+        """Shortest path from an internet-facing asset to ``label``/``value`` (<= 6 hops)."""
+        key = NODE_KEY.get(label)
+        if key is None:
+            raise ValueError(f"unknown node label {label!r}")
+        rows = await self._read(READ_ATTACK_PATH, {"label": label, "key": key, "value": value})
+        return rows[0] if rows else None

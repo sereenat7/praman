@@ -62,3 +62,16 @@ The latest report is served by `GET /api/v1/evaluation/latest` and rendered in t
 - Each metric against hand-computed fixtures, including edge cases: zero FP baseline (FP reduction undefined → reported as `n/a`, never divided by zero), empty bins in ECE, no injected changes.
 - Same seed + same versions → byte-identical report.
 - The `test` split is never read by the tuning step.
+
+
+## 7. As built (Phase 7)
+
+Code: `sim/scripts/generate_eval_dataset.py` (seeded, `--check`), `sim/eval/dataset.json`, `backend/evaluation/` (`metrics.py` pure, `systems.py`, `run.py`), table `evaluation_runs`. Run `make eval` (or `python -m evaluation.run --split test --out report.json [--persist]`).
+
+- **Ground truth is a stated rule, not analyst judgement.** `actionable = applicable and not VEX-closed and reachable and (Prod or KEV or malicious package)`, computed from latent variables the generator draws. The report says so in its header and the UI repeats it. The benchmark measures how each system recovers that rule from observable data; it is not evidence of accuracy on a real bank.
+- **Precision, recall and F1 are cluster level:** a reported cluster is a TP if its ground truth is actionable; FP and FN follow. The baseline emits one finding per source observation, so its duplicates raise its Duplicate Rate rather than its TP count.
+- **Platform = the real pipeline:** `vuln.dedup`, the hybrid environment classifier (real Snorkel labeling functions; the zero-shot text tier replays answers recorded in the dataset), human-accepted VEX from the ground truth, the recorded LLM applicability factor, and `risk.scoring`. Actionable = tier Act or Attend; Track* is reported as a variant.
+- **Platform confidence** = primary-evidence confidence x AI applicability; the baseline reports whatever its source emitted.
+- **Time to detect:** a finding is detected at the snapshot where the system first reports it; the baseline has no asset diff or lead feed, so injected subdomains and leads count as missed for it.
+- **KEV guard:** "missed" means absent from the system's findings (the platform value must be 0); `platform_below_attend` reports KEV findings ranked under Attend.
+- **Isolation:** a test mutates every tune-split label and asserts the test report is byte-identical.

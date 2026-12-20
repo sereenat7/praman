@@ -47,3 +47,18 @@ Executed via `pytest tests/integration` and `pnpm playwright test` with `infra/d
 - [ ] Evaluation report generated on the `test` split with KEV guard = 0.
 - [ ] All `ruff`, `mypy`, `pytest tests/unit`, `pytest tests/integration`, `pnpm lint`, `pnpm tsc --noEmit`, `pnpm build`, and `playwright` checks pass.
 - [ ] `Changelog.md` updated with zero pending environment verification items.
+
+
+## 4. As built: what runs where (Phases 6 to 8)
+
+| Layer | Command | Needs |
+|---|---|---|
+| Backend lint, types, unit tests | `cd backend && ruff check . && ruff format --check . && mypy app workers adapters risk snapshots db ml intel vuln evaluation && pytest tests/unit` | nothing |
+| Live integration (Postgres, Neo4j, Temporal, API with real tokens) | `make integration-fast` | `make up`, a finished `make discover-lab`; destructive tests use a throwaway `praman_it` database |
+| Frontend lint, types, unit tests | `make ui-test` | nothing |
+| Browser end to end | `cd frontend && pnpm exec playwright test` | the live stack, the API and the built UI; starts the last two itself |
+| Benchmark | `make eval` | `make migrate` |
+
+Covered by tests: all 36 SSVC cells against the CERT/CC CSV; every worked example in `Risk Scoring.md` section 8; exact `NUMERIC` round trip; append-only tables; the benchmark's metrics against hand-computed fixtures, determinism and tune/test isolation; `401` and `403` on every route; no response containing a database id or a graph element id; the Sigma.js graph rendering from Neo4j in a real browser.
+
+Still pending a full environment: Dependency-Track, the packet-level passive guarantee, GuardDog over a real network, OpenCTI and live ransomware feeds, enterprise SSO against a real identity provider.

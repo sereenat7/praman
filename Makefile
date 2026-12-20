@@ -14,7 +14,8 @@ LIVE_ENV := POSTGRES_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/eas
 
 .PHONY: help setup up down reset ps logs migrate test lint integration verify sim-check urls \
 	up-fast integration-fast verify-fast \
-	scanner-build worker-up worker-logs discover-lab bbot-reconcile
+	scanner-build worker-up worker-logs discover-lab bbot-reconcile \
+	llm-up llm-pull api ui eval ui-test
 
 # Fast profile: everything except OWASP Dependency-Track (Hyades) and its Redpanda broker.
 # 12 containers instead of 22, roughly 3-4 GB less RAM. Use `make up` when you need L3 vulnerability work.
@@ -58,8 +59,10 @@ lint: ## ruff + mypy (strict)
 test: ## Unit tests (no Docker needed)
 	cd backend && uv run pytest tests/unit -q
 
-integration: ## Live integration tests against the running stack
-	cd backend && $(LIVE_ENV) uv run pytest tests/integration -v
+integration: ## Live integration tests against the running stack (destructive tests use a throwaway DB)
+	@docker compose -f infra/docker-compose.yml exec -T postgres psql -U easm -d postgres -tc "SELECT 1 FROM pg_database WHERE datname='praman_it'" | grep -q 1 \
+		|| docker compose -f infra/docker-compose.yml exec -T postgres psql -U easm -d postgres -c 'CREATE DATABASE praman_it'
+	cd backend && $(LIVE_ENV) PRAMAN_IT_DISPOSABLE_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/praman_it uv run pytest tests/integration -v
 
 sim-check: ## Probe the simulation: shadow APIs, auth, OIDC, webhook, adapter health
 	@c() { docker run --rm --network labbank-sim curlimages/curl -s -o /dev/null -w '%{http_code}' "$$@"; }; \
@@ -73,7 +76,9 @@ sim-check: ## Probe the simulation: shadow APIs, auth, OIDC, webhook, adapter he
 verify: lint test integration sim-check ## Everything: static checks, unit, live integration, sim probes
 
 integration-fast: ## Integration tests that do not need Dependency-Track (pairs with up-fast)
-	cd backend && $(LIVE_ENV) uv run pytest tests/integration -v -k "not dependency_track"
+	@docker compose -f infra/docker-compose.yml exec -T postgres psql -U easm -d postgres -tc "SELECT 1 FROM pg_database WHERE datname='praman_it'" | grep -q 1 \
+		|| docker compose -f infra/docker-compose.yml exec -T postgres psql -U easm -d postgres -c 'CREATE DATABASE praman_it'
+	cd backend && $(LIVE_ENV) PRAMAN_IT_DISPOSABLE_DSN=postgresql+asyncpg://easm:easm@127.0.0.1:$(PG_PORT)/praman_it uv run pytest tests/integration -v -k "not dependency_track"
 
 verify-fast: lint test integration-fast sim-check ## verify, for a stack started with up-fast
 
@@ -104,6 +109,18 @@ llm-pull: ## Download the base model and create the praman-judge model (one-time
 
 worker-logs: ## Follow the discovery worker logs
 	$(WORKER) logs -f praman-worker
+
+api: ## Run the FastAPI gateway on http://127.0.0.1:8000 (needs `make up`)
+	cd backend && $(LIVE_ENV) LLM_BASE_URL=http://127.0.0.1:11434/v1 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+ui: ## Run the Next.js dashboard on http://127.0.0.1:3000 (needs `make api`)
+	cd frontend && pnpm install --frozen-lockfile && pnpm dev
+
+ui-test: ## Frontend lint, types and unit tests
+	cd frontend && pnpm lint && pnpm tsc --noEmit && pnpm test
+
+eval: ## Run the baseline-vs-platform benchmark and store the report (needs `make migrate`)
+	cd backend && $(LIVE_ENV) uv run python -m evaluation.run --persist --out ../var/evaluation-latest.json
 
 discover-lab: ## Run discovery and Phase 4 analysis against the simulated bank
 	$(WORKER) exec -T praman-worker python -m workers.start_scan --lab

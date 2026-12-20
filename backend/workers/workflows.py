@@ -1,9 +1,10 @@
 """Temporal workflows (L0 orchestration).
 
-``DiscoveryWorkflow`` runs Phase 3 end to end::
+``DiscoveryWorkflow`` runs Phases 3-6 end to end::
 
     start_run -> passive_sources -> collect_captures -> map_assets
-              -> fingerprint_tech -> inventory_apis -> finish_run
+              -> fingerprint_tech -> inventory_apis -> vulnerability.scan
+              -> intelligence.collect -> risk.score -> snapshots.diff -> finish_run
 
 * A TARGET_POLICY violation is never retried: the run ends ``BLOCKED_BY_POLICY``.
 * The analysis steps after ``passive_sources`` are independent; if one fails
@@ -22,6 +23,7 @@ from temporalio.exceptions import ActivityError, ApplicationError
 
 with workflow.unsafe.imports_passed_through():
     from workers.discovery_types import (
+        DiffRequest,
         DiscoveryRequest,
         DiscoverySummary,
         FinishRequest,
@@ -50,6 +52,8 @@ ANALYSIS_STEPS = (
     "discovery.inventory_apis",
     "vulnerability.scan",
     "intelligence.collect",
+    "risk.score",
+    "snapshots.diff",
 )
 
 
@@ -101,10 +105,14 @@ class DiscoveryWorkflow:
                     if name in {"vulnerability.scan", "intelligence.collect"}
                     else ANALYSIS
                 )
+                payload: RunRef | DiffRequest = run
+                if name == "snapshots.diff":
+                    failed = tuple(s.step for s in steps if s.status is StepStatus.FAILED)
+                    payload = DiffRequest(run=run, failed_steps=failed)
                 steps.append(
                     await workflow.execute_activity(
                         name,
-                        run,
+                        payload,
                         result_type=StepResult,
                         start_to_close_timeout=timeout,
                         heartbeat_timeout=HEARTBEAT,

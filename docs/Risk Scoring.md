@@ -177,3 +177,19 @@ The evaluation harness ([`Evaluation.md`](Evaluation.md)) compares this model wi
 - **Precision:** Decimal-only arithmetic; `RoundupInt` (0.049 → 1, 25.0 → 25, 81.40001 → 82); NUMERIC round-trip through PostgreSQL is exact.
 - **Determinism:** same inputs, rules version and BIA version → identical record.
 - **Ordering:** KEV + internet + prod (A) sorts above the same CVE on isolated dev (E).
+
+
+## 12. As built (Phase 6)
+
+Code: `backend/risk/` (pure), `backend/snapshots/`, `backend/db/risk_repo.py`, `backend/workers/activities_risk.py`. Rules: [`infra/risk_rules.yml`](../infra/risk_rules.yml) (`RISK_RULES_PATH`), versioned and SHA-256 hashed; every score record stores both.
+
+- **SSVC table:** the 36 cells are checked against the CERT/CC `cisa_coordinator_2_0_3.csv` in the unit tests (fixture with attribution).
+- **CVSS-BE:** computed with the open-source `cvss` library (reference FIRST formulas) for v4.0 and v3.x; results are converted to `Decimal` through their string form. The asset's BIA `CR/IR/AR` are appended to the base vector as Environmental Security Requirements.
+- **Attack graph:** exact inference by enumerating the possible worlds of every uncertain node and edge up to `exact_inference_max_uncertain` (14); above that, the best single path is used as a deterministic lower bound and the result is flagged. AND is an edge `group`; OR is any enabling edge.
+- **Trust links** come from the BIA / dependency register feed (`BIA_SOURCE`; Mode A `sim/bia/bia.json`) and are written to Neo4j as `(:Asset)-[:TRUSTS]->(:Asset)`.
+- **Prod membership:** an environment stated by the inventory (CMDB, confidence >= 0.95) outranks the classifier, which exists to fill the gaps the inventory leaves. This is a deviation from section 2 in one respect: the spec lets the classifier decide; in practice a weak model overruled the bank's own inventory and left no asset counted as Prod, so the inventory wins and the classifier's top-two rule applies only where the inventory is silent.
+- **Findings without a CVE:** the section 6 table plus two kinds the spec did not list: `IAC_MISCONFIG` (treated like a missing header) and `SHADOW_API` (None / Yes / Total, CVSS proxy 8.0), both [JUDGEMENT]. `LICENSE_VIOLATION` is not scored.
+- **VEX:** a human-accepted VEX statement is an append-only `vex_events` row (the `findings` table is immutable); the finding is rescored, appending a new score record. Only `not_affected` (Suppressed) and `fixed` (Resolved) close a finding. Backport reconciliation and the LLM only ever draft.
+- **Leads** are rejected by the scorer (`ValueError`), not merely filtered upstream.
+- **Ordering:** open findings by tier, then raw `R` descending, then KEV, then EPSS; closed and unscored last.
+- **Partial runs:** a diff leaves out the entity types whose producing step failed, so a failed scan never reports every finding as REMOVED.

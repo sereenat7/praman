@@ -1,0 +1,60 @@
+# Risk rules: SSVC (CISA) decision table, attack-graph constants and the non-CVE mapping.
+# Specification: docs/Risk Scoring.md v0.3. Every score record stores this file's version and
+# SHA-256, so any change here is a new rules version. Tags: [STANDARD] published standard,
+# [JUDGEMENT] our own choice until calibrated by the evaluation harness (docs/Evaluation.md).
+version: "1.0.0"
+
+ssvc:
+  # [STANDARD] CERT/CC cisa_coordinator_2_0_3. One row per (Exploitation, Automatable,
+  # Technical Impact); the three cells are the tier for Mission & Well-Being Low / Medium / High.
+  tree: cisa_coordinator_2_0_3
+  table:
+    - [None,       "No",  Partial, Track,  Track,   Track]
+    - [None,       "No",  Total,   Track,  Track,   "Track*"]
+    - [None,       "Yes", Partial, Track,  Track,   Attend]
+    - [None,       "Yes", Total,   Track,  Track,   Attend]
+    - [Public PoC, "No",  Partial, Track,  Track,   "Track*"]
+    - [Public PoC, "No",  Total,   Track,  "Track*", Attend]
+    - [Public PoC, "Yes", Partial, Track,  Track,   Attend]
+    - [Public PoC, "Yes", Total,   Track,  "Track*", Attend]
+    - [Active,     "No",  Partial, Track,  Track,   Attend]
+    - [Active,     "No",  Total,   Track,  Attend,  Act]
+    - [Active,     "Yes", Partial, Attend, Attend,  Act]
+    - [Active,     "Yes", Total,   Attend, Act,     Act]
+
+attack_graph:
+  hop_limit: 6            # [JUDGEMENT]
+  reachability_tau: "0.10"  # [JUDGEMENT]
+  exact_inference_max_uncertain: 14   # above this many uncertain edges/nodes use the best-single-path lower bound
+
+prod_membership:
+  # An asset counts as Prod when the classifier says Prod, or when confidence is below this
+  # floor and Prod is one of its top two labels (worst case). [JUDGEMENT]
+  low_confidence_floor: "0.60"
+
+trend:
+  raw_r_change: "1.0"     # report a trend change when the tier changes or raw R moves by this much [JUDGEMENT]
+
+# Risk Scoring.md section 6. Findings without a CVE. All [JUDGEMENT] until calibrated.
+# p_threat "confidence" means the finding's own confidence.
+non_cve:
+  MALICIOUS_PACKAGE:
+    default: {p_threat: "1.0", exploitation: Active, automatable: "Yes", technical_impact: Total, cvss_proxy: "10.0"}
+  GUARDDOG_HEURISTIC:
+    default: {p_threat: confidence, exploitation: Public PoC, automatable: "Yes", technical_impact: Partial, cvss_proxy: "7.0"}
+  MISCONFIG:
+    exposed-sensitive-path: {p_threat: "1.0", exploitation: Public PoC, automatable: "Yes", technical_impact: Total, cvss_proxy: "9.0"}
+    permissive-spf:   {p_threat: "1.0", exploitation: Public PoC, automatable: "Yes", technical_impact: Partial, cvss_proxy: "5.0"}
+    missing-spf:      {p_threat: "1.0", exploitation: Public PoC, automatable: "Yes", technical_impact: Partial, cvss_proxy: "5.0"}
+    missing-dmarc:    {p_threat: "1.0", exploitation: Public PoC, automatable: "Yes", technical_impact: Partial, cvss_proxy: "5.0"}
+    dmarc-monitor-only: {p_threat: "1.0", exploitation: Public PoC, automatable: "Yes", technical_impact: Partial, cvss_proxy: "5.0"}
+    default:          {p_threat: "1.0", exploitation: None, automatable: "No", technical_impact: Partial, cvss_proxy: "4.0"}
+  IAC_MISCONFIG:
+    default: {p_threat: "1.0", exploitation: None, automatable: "No", technical_impact: Partial, cvss_proxy: "4.0"}
+  SHADOW_API:
+    default: {p_threat: "1.0", exploitation: None, automatable: "Yes", technical_impact: Total, cvss_proxy: "8.0"}
+  VENDOR_ADVISORY:
+    # Severity, exploitation and CVSS come from the advisory itself; these apply when it gives none.
+    default: {p_threat: "1.0", exploitation: Active, automatable: "Yes", technical_impact: Total, cvss_proxy: "10.0"}
+  # Not scored as risk: license policy findings are routed to legal/OSPO (Risk Scoring.md section 6).
+  not_scored: [LICENSE_VIOLATION]

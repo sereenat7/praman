@@ -156,3 +156,16 @@ Additive only: no existing column changes type or meaning. Physical table names 
   - **Misconfiguration extractor:** pure function over cached captures and DNS data; it has no network client.
 - **Secret handling:** leaked secret values are reduced to a detector name, location, redacted preview and salted fingerprint inside the adapter before anything is persisted or logged.
 - **VPC Isolation:** All AI inference (`LLM_BASE_URL`) runs strictly inside the private VPC; outbound internet access from AI/DB containers is disabled. Public LLM SaaS hosts are rejected at settings load.
+
+
+## 6. As built (Phases 6 to 8)
+
+**Tables** (all append-only; UPDATE, DELETE and TRUNCATE are rejected by trigger): `score_records` (every factor `NUMERIC`), `bia_snapshots`, `vex_events`, `finding_status_events`, `webhook_deliveries` (payload hash only), `evaluation_runs`; diffs use the existing `snapshot_diffs`. Migrations `0005_phase6_scoring` and `0006_phase7_evaluation`.
+
+**Workflow:** `... -> vulnerability.scan -> intelligence.collect -> risk.score -> snapshots.diff -> finish_run`. `snapshots.diff` receives the names of failed steps and leaves their entities out. Webhooks (SIEM, optional Jira and ServiceNow) pass `PolicyGate.enforce_webhook`: HTTPS to a configured host, the lab sink over HTTP only, never the bank domain, audited.
+
+**API** (`backend/app/`, `uvicorn app.main:app`): `/healthz` is open; everything under `/api/v1` needs a bearer token validated against the issuer's JWKS (`AUTH_SSO_INTEGRATION`, audience `praman`). Roles come from the `roles` or `groups` claim. Run references are human-readable: `finding_ref` is the dedup key, `lead_ref` is `type::source::hash12`, `advisory_ref` is `vendor::advisory id`, run references are UTC timestamps. No response carries a UUID or a Neo4j element id (checked live).
+
+**UI** (`frontend/`): Next.js App Router, Tailwind v4 tokens from `Design.md`, Sigma.js 3 with Graphology. The browser never holds the token: a same-origin proxy (`/api/v1/*`) adds it from an httpOnly cookie. Mode A signs in through the mock identity provider; Mode B uses the authorization-code flow with PKCE (`AUTH_MODE=oidc`).
+
+**Run:** `make up && make worker-up && make discover-lab`, then `make api`, `make ui`, `make eval`.

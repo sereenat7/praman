@@ -292,6 +292,19 @@ class DiscoveryStore:
             )
         return len(items)
 
+    async def save_trust_links(self, run_id: uuid.UUID, links: Sequence[Any]) -> int:
+        """Write BIA trust links as ``(:Asset)-[:TRUSTS]->(:Asset)`` edges (Risk Scoring.md §4)."""
+        for link in links:
+            await self._graph.link_trust(
+                run_id=str(run_id),
+                src=link.src,
+                dst=link.dst,
+                kind=link.kind,
+                confidence=float(link.confidence),
+                evidence=link.evidence,
+            )
+        return len(links)
+
     async def save_vendor_intel_graph(
         self,
         run_id: uuid.UUID,

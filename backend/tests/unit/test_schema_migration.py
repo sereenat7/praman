@@ -40,6 +40,25 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
     "snapshot_diffs": {
         "id", "prev_run_id", "curr_run_id", "entity_type", "change_type", "summary", "created_at",
     },
+    "score_records": {
+        "id", "run_id", "finding_ref", "kind", "identifier", "asset_name", "status", "tier",
+        "exploitation", "automatable", "technical_impact", "mission_well_being",
+        "decision_sources", "p_threat", "exposure", "ai_applicability", "p_reach", "cvss_be",
+        "b_blast", "expected_risk", "expected_risk_without_ai", "shown_risk", "flags", "targets",
+        "attack_path", "in_kev", "epss", "rules_version", "rules_sha256", "bia_version",
+        "scored_at",
+    },
+    "bia_snapshots": {"id", "run_id", "version", "document", "created_at"},
+    "vex_events": {"id", "dedup_key", "state", "justification", "actor", "created_at"},
+    "finding_status_events": {"id", "dedup_key", "status", "actor", "note", "created_at"},
+    "webhook_deliveries": {
+        "id", "run_id", "event_type", "target_host", "payload_sha256", "status", "http_status",
+        "detail", "created_at",
+    },
+    "evaluation_runs": {
+        "id", "dataset_version", "dataset_sha256", "seed", "split", "rules_version",
+        "rules_sha256", "llm_mode", "report", "report_sha256", "created_at",
+    },
     "audit_logs": {
         "id", "actor", "role", "action", "resource", "policy_enforced", "details", "created_at",
     },
