@@ -52,6 +52,14 @@ class Settings(BaseSettings):
         default="oidc_mock://http://mock-oidc:8080/labbank", alias="AUTH_SSO_INTEGRATION"
     )
 
+    oidc_issuer: str = Field(
+        default="http://localhost:8090/labbank", alias="OIDC_ISSUER"
+    )
+    oidc_jwks_url: str = Field(
+        default="http://localhost:8090/labbank/jwks", alias="OIDC_JWKS_URL"
+    )
+    oidc_audience: str = Field(default="praman", alias="OIDC_AUDIENCE")
+
     # Mode A dataset root (contains sim/). Adapters refuse paths outside <root>/sim.
     sim_root: Path = Field(default=REPO_ROOT, alias="SIM_ROOT")
     adapter_http_timeout_seconds: float = Field(
@@ -77,6 +85,13 @@ class Settings(BaseSettings):
     # Phase 3 discovery (L1/L2).
     urlscan_api_key: SecretStr | None = Field(default=None, alias="URLSCAN_API_KEY")
     bbot_secrets_path: Path | None = Field(default=None, alias="BBOT_SECRETS_PATH")
+
+    @field_validator("bbot_secrets_path", mode="before")
+    @classmethod
+    def empty_bbot_secrets_path_is_none(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+        return value
     discovery_artifact_dir: Path = Field(
         default=REPO_ROOT / "var" / "runs", alias="DISCOVERY_ARTIFACT_DIR"
     )

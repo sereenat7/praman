@@ -187,6 +187,12 @@ services:
       praman-core: {}
     restart: unless-stopped
 
+
+  praman-api:
+    depends_on:
+      mock-oidc:
+        condition: service_started
+
 networks:
   labbank-sim:
     name: labbank-sim

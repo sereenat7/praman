@@ -7,33 +7,13 @@
       "tokenExpiry": 3600,
       "requestMappings": [
         {
-          "requestParam": "scope",
-          "match": "praman:admin",
-          "claims": {
-            "sub": "admin@labbank.local",
-            "aud": ["praman"],
-            "name": "Lab Platform Admin",
-            "roles": ["admin"]
-          }
-        },
-        {
-          "requestParam": "scope",
-          "match": "praman:analyst",
+          "requestParam": "client_id",
+          "match": "praman-frontend",
           "claims": {
             "sub": "analyst@labbank.local",
             "aud": ["praman"],
             "name": "Lab AppSec Analyst",
             "roles": ["analyst"]
-          }
-        },
-        {
-          "requestParam": "scope",
-          "match": "praman:auditor",
-          "claims": {
-            "sub": "auditor@labbank.local",
-            "aud": ["praman"],
-            "name": "Lab RBI Auditor",
-            "roles": ["auditor"]
           }
         }
       ]

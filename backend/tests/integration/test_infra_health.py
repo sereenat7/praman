@@ -11,6 +11,7 @@ from temporalio.client import Client
 pytestmark = pytest.mark.integration
 
 
+
 async def test_temporal_default_namespace(temporal_address: str) -> None:
     client = await Client.connect(temporal_address, namespace="default")
     assert await client.service_client.check_health()

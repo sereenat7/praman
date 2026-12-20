@@ -4,16 +4,13 @@
 # # # activities call. Build from the repository root:
 # # #
 # # #   docker build -f infra/scanner/Dockerfile -t praman/scanner:0.4.0 .
+# # #
 # # # Tool versions are pinned (PRD locked stack). bump them here only.
 # # #   BBOT 3.1.0, semgrep 1.189.0, mitmproxy2swagger 0.15.0  (uv tools, isolated venvs)
 # # #   retire.js 6.1.2, cdxgen 12.9.3                          (Node 22)
 # # #   wappalyzergo v0.3.14 (wrapped by tools/wappalyzer-cli)  (Go 1.26)
-<<<<<<< HEAD
-# # #   cloudlist v1.5.1, syft v1.57.2, openapi-diff 2.1.7       (Go / Go / Java 17)
-=======
 # # #   cloudlist v1.5.1, TruffleHog v3.100.2, gocsaf pinned revision (Go)
 # # #   syft v1.57.2, openapi-diff 2.1.7                         (Go / Java 17)
->>>>>>> origin/phase5-threat-vendor-intel
 # # #   php-soap/wsdl-reader 0.35.0 (wrapped by tools/wsdl-cli)  (PHP 8.4)
 
 ARG GO_VERSION=1.26
@@ -73,15 +70,11 @@ ARG TARGETARCH
 FROM golang:${GO_VERSION}-bookworm AS go-tools
 
 ARG WAPPALYZERGO_VERSION=v0.3.14
-<<<<<<< HEAD
-ARG CLOUDLIST_VERSION=v1.5.1
-=======
 ARG CLOUDLIST_VERSION=1.5.1
 ARG TARGETARCH
 # Re-declare the global pins: an ARG set before the first FROM is empty inside a stage.
 ARG TRUFFLEHOG_VERSION
 ARG GOCSAF_CSAF_REV
->>>>>>> origin/phase5-threat-vendor-intel
 
 WORKDIR /src/wappalyzer-cli
 
@@ -104,11 +97,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
-<<<<<<< HEAD
-RUN curl -fsSLo /tmp/cloudlist.zip \
-    https://github.com/projectdiscovery/cloudlist/releases/download/v1.5.1/cloudlist_1.5.1_linux_amd64.zip \
-    && echo '5bd58f5c3df8f730ea57219627e4970378dde2ca067185278812a4c75b958578  /tmp/cloudlist.zip' | sha256sum -c - \
-=======
 RUN case "${TARGETARCH}" in \
       amd64) cloudlist_arch="amd64"; cloudlist_sha="5bd58f5c3df8f730ea57219627e4970378dde2ca067185278812a4c75b958578" ;; \
       arm64) cloudlist_arch="arm64"; cloudlist_sha="52b0b776023dae4079d1ae2633a724f2949f35f39137800a00c5bc9d45430870" ;; \
@@ -117,13 +105,10 @@ RUN case "${TARGETARCH}" in \
     && curl -fsSLo /tmp/cloudlist.zip \
       "https://github.com/projectdiscovery/cloudlist/releases/download/v${CLOUDLIST_VERSION}/cloudlist_${CLOUDLIST_VERSION}_linux_${cloudlist_arch}.zip" \
     && echo "${cloudlist_sha}  /tmp/cloudlist.zip" | sha256sum -c - \
->>>>>>> origin/phase5-threat-vendor-intel
     && unzip -j /tmp/cloudlist.zip cloudlist -d /out \
     && chmod 0755 /out/cloudlist \
     && rm /tmp/cloudlist.zip
 
-<<<<<<< HEAD
-=======
 # TruffleHog's go.mod has replace directives, so `go install pkg@version` is refused:
 # use the checksum-verified release binary instead.
 RUN th_version="${TRUFFLEHOG_VERSION#v}" \
@@ -146,7 +131,6 @@ RUN git clone https://github.com/gocsaf/csaf.git /src/csaf \
     && cd /src/csaf \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/csaf_downloader ./cmd/csaf_downloader
 
->>>>>>> origin/phase5-threat-vendor-intel
 
 # ----------------------------------------------------------------
 # PHP WSDL reader
@@ -208,11 +192,6 @@ FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 # ----------------------------------------------------------------
 FROM php:${PHP_VERSION}-cli-bookworm AS scanner
 
-<<<<<<< HEAD
-# Runtime libraries only.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates \
-=======
 ARG TRIVY_VERSION
 ARG GUARDDOG_VERSION
 ARG TARGETARCH
@@ -221,7 +200,6 @@ ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
->>>>>>> origin/phase5-threat-vendor-intel
     git \
     openjdk-17-jre-headless \
     tini \
@@ -230,8 +208,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip4 \
     && rm -rf /var/lib/apt/lists/*
 
-<<<<<<< HEAD
-=======
 RUN case "${TARGETARCH}" in \
       amd64) trivy_arch="Linux-64bit"; trivy_sha="bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf" ;; \
       arm64) trivy_arch="Linux-ARM64"; trivy_sha="ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3" ;; \
@@ -243,7 +219,6 @@ RUN case "${TARGETARCH}" in \
     && tar -xzf /tmp/trivy.tar.gz -C /usr/local/bin trivy \
     && rm /tmp/trivy.tar.gz
 
->>>>>>> origin/phase5-threat-vendor-intel
 # Reuse PHP extensions compiled in php-tools.
 COPY --from=php-tools /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=php-tools /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
@@ -273,10 +248,6 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 # ----------------------------------------------------------------
 # Go / Java / PHP tools
 # ----------------------------------------------------------------
-<<<<<<< HEAD
-COPY --from=go-tools /out/wappalyzer-cli /out/cloudlist /usr/local/bin/
-
-=======
 COPY --from=go-tools \
     /out/wappalyzer-cli \
     /out/cloudlist \
@@ -286,7 +257,6 @@ COPY --from=go-tools \
 
 COPY sim/intel /opt/praman/sim/intel
 
->>>>>>> origin/phase5-threat-vendor-intel
 COPY --from=syft /syft /usr/local/bin/syft
 
 COPY --from=jars /opt/openapi-diff /opt/openapi-diff
@@ -321,29 +291,13 @@ RUN uv tool install --python 3.12 semgrep==1.189.0
 
 RUN uv tool install --python 3.12 mitmproxy2swagger==0.15.0
 
-<<<<<<< HEAD
-=======
 RUN uv tool install --python 3.12 guarddog==${GUARDDOG_VERSION}
 
->>>>>>> origin/phase5-threat-vendor-intel
 
 # ----------------------------------------------------------------
 # PRAMAN backend worker
 # ----------------------------------------------------------------
 ENV UV_PROJECT_ENVIRONMENT=/opt/praman/venv
-<<<<<<< HEAD
-
-WORKDIR /opt/praman/backend
-
-COPY backend/pyproject.toml backend/uv.lock ./
-
-RUN uv sync --frozen --no-dev --no-install-project --python 3.12
-
-COPY backend/ ./
-
-RUN uv sync --frozen --no-dev --python 3.12
-
-=======
 
 WORKDIR /opt/praman/backend
 
@@ -355,7 +309,6 @@ COPY backend/ ./
 
 RUN uv sync --frozen --no-dev --extra ml --python 3.12
 
->>>>>>> origin/phase5-threat-vendor-intel
 
 # ----------------------------------------------------------------
 # Runtime user and permissions
@@ -366,14 +319,10 @@ RUN useradd --system \
     --home-dir /home/praman \
     praman \
     && mkdir -p /var/lib/praman/runs \
-<<<<<<< HEAD
-    && chown -R praman:praman /var/lib/praman
-=======
     && chown -R praman:praman /var/lib/praman \
     && chown -R praman /opt/uv-tools/guarddog/lib/python3.12/site-packages/guarddog/analyzer/metadata/resources
 # ^ GuardDog refreshes its popular-package lists in its install folder (a public list;
 #   no bank data is sent), so the non-root worker user must own that folder.
->>>>>>> origin/phase5-threat-vendor-intel
 
 USER praman
 
@@ -395,15 +344,11 @@ RUN for tool in \
     cdxgen \
     wappalyzer-cli \
     cloudlist \
-<<<<<<< HEAD
-    syft \
-=======
     trufflehog \
     csaf_downloader \
     syft \
     trivy \
     guarddog \
->>>>>>> origin/phase5-threat-vendor-intel
     openapi-diff \
     wsdl-reader-cli; do \
     command -v "$tool" >/dev/null || { echo "missing $tool"; exit 1; }; \

@@ -19,6 +19,8 @@ dependencies = [
     "graphql-core>=3.2.5",
     "packaging>=24.2",
     "packageurl-python>=0.16",
+    "pyjwt[crypto]>=2.10",
+    "uvicorn[standard]>=0.30",
 ]
 
 [project.optional-dependencies]
